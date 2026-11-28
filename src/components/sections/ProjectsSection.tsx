@@ -2,11 +2,11 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import Section from "@/components/ui/Section";
 import SectionHeader from "@/components/ui/SectionHeader";
 import ViewToggle from "@/components/ui/ViewToggle";
-import { StardustButton } from "@/components/ui/StardustButton";
 import { projects } from "@/lib/data/projects";
 import { useMediaQuery } from "@/lib/hooks";
 
@@ -63,7 +63,7 @@ export default function ProjectsSection() {
                     stack={project.stack}
                     repoUrl={project.repoUrl}
                     demoUrl={project.demoUrl}
-                    effect={project.effect}
+                    image={project.image}
                   />
                 </li>
               ))}
@@ -71,14 +71,19 @@ export default function ProjectsSection() {
 
             {hiddenCount > 0 && (
               <div className="mt-10 text-center">
-                <StardustButton
+                <button
+                  type="button"
                   onClick={() => setShowAll((v) => !v)}
                   aria-expanded={showAll}
                   aria-controls="project-list"
-                  className="text-sm font-medium"
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-500/50 px-5 text-sm font-medium transition-colors hover:bg-neutral-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500"
                 >
                   {showAll ? "Show fewer projects" : `Show all projects (${projects.length})`}
-                </StardustButton>
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform motion-reduce:transition-none ${showAll ? "rotate-180" : ""}`}
+                    aria-hidden
+                  />
+                </button>
               </div>
             )}
           </>
