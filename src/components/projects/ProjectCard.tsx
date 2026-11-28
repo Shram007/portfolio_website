@@ -69,7 +69,7 @@ export function ProjectCard({ title, description, stack = [], repoUrl, demoUrl, 
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="line-clamp-2 min-h-14 text-lg font-semibold leading-7 tracking-tight">{title}</h3>
+        <h3 className="line-clamp-2 text-lg font-semibold leading-7 tracking-tight">{title}</h3>
 
         {description && (
           <>
@@ -125,7 +125,7 @@ export function ProjectCard({ title, description, stack = [], repoUrl, demoUrl, 
                   aria-expanded={expanded}
                   aria-label={expanded ? "Show fewer details" : `Show ${hiddenTags.length} more: ${hiddenTags.join(", ")}`}
                   className={cn(
-                    "cursor-pointer whitespace-nowrap rounded-md border border-neutral-200 px-2 py-0.5 text-xs leading-5 dark:border-neutral-700",
+                    "cursor-pointer whitespace-nowrap rounded-md bg-neutral-100 px-2 py-0.5 text-xs font-medium leading-5 text-violet-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-violet-300 dark:hover:bg-neutral-700",
                     focusRing
                   )}
                 >

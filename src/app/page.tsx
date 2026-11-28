@@ -36,7 +36,7 @@ export default function Home() {
       {/* HERO */}
       <section
         id="home"
-        className="relative mx-auto flex max-w-6xl flex-col justify-center overflow-x-clip px-4 pb-32 pt-24 md:px-6 md:pt-32 lg:px-8"
+        className="relative mx-auto flex max-w-6xl flex-col justify-center overflow-x-clip px-4 pb-28 pt-24 md:px-6 md:pt-32 lg:px-8"
       >
         <Hero />
 
