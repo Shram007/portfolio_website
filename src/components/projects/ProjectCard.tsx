@@ -38,7 +38,8 @@ export function ProjectCard({ title, description, stack = [], repoUrl, demoUrl, 
   const picture = image ? (
     <Image
       src={image}
-      alt={`Screenshot of ${title}`}
+      // decorative: the title and description right below say what it is
+      alt=""
       fill
       sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
       className="object-cover object-top transition-transform duration-300 motion-safe:group-hover:scale-[1.03]"
