@@ -12,13 +12,13 @@ export default function Hero() {
   return (
     <div className="flex flex-col items-center gap-8 text-center md:flex-row md:gap-10 md:text-left">
       <Image
-        src="/logos/shram_profile_pic.jpeg"
+        src="/logos/shram_headshot.jpg"
         alt="Portrait of Shram Kadia"
-        width={256}
-        height={256}
-        sizes="(max-width: 768px) 192px, 256px"
+        width={360}
+        height={360}
+        sizes="(max-width: 768px) 160px, 208px"
         priority
-        className="h-48 w-48 shrink-0 rounded-full object-cover md:h-64 md:w-64"
+        className="h-40 w-40 shrink-0 rounded-full object-cover ring-1 ring-neutral-200 dark:ring-neutral-800 md:h-52 md:w-52"
       />
 
       <div>

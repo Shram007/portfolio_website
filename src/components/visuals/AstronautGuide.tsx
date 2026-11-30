@@ -1,26 +1,36 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useAnimation, useReducedMotion } from "framer-motion";
 import { OPEN_GAME_EVENT } from "@/lib/site";
 
 const HOME_X = 80;
+const EDGE = 16;
 
 export default function AstronautGuide() {
   // wander horizontally just above the dock
   const controls = useAnimation();
   const prefersReduced = useReducedMotion();
-  const [bounds, setBounds] = useState({ minX: 40, maxX: 40 });
+  const [bounds, setBounds] = useState({ minX: EDGE, maxX: EDGE });
+  const trackRef = useRef<HTMLDivElement>(null);
+  const walkerRef = useRef<HTMLDivElement>(null);
 
+  // Keep the whole astronaut, sign included, inside the hero: measure both
+  // instead of guessing from the window, which is wider than the hero.
   useEffect(() => {
-    const onResize = () => {
-      const w = window.innerWidth;
-      setBounds({ minX: 40, maxX: Math.max(40, w - 140) });
+    const track = trackRef.current;
+    const walker = walkerRef.current;
+    if (!track || !walker) return;
+    const update = () => {
+      const maxX = Math.max(EDGE, track.clientWidth - walker.offsetWidth - EDGE);
+      setBounds((prev) => (prev.maxX === maxX ? prev : { minX: EDGE, maxX }));
     };
-    onResize();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(track);
+    observer.observe(walker);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -64,8 +74,9 @@ export default function AstronautGuide() {
   }, [bounds, controls, prefersReduced]);
 
   return (
-    <div className="pointer-events-none absolute bottom-3 left-0 right-0 z-40 sm:bottom-24">
+    <div ref={trackRef} className="pointer-events-none absolute bottom-4 left-0 right-0 z-40">
       <motion.div
+        ref={walkerRef}
         initial={{ x: HOME_X }}
         animate={controls}
         className="pointer-events-auto relative mx-0 inline-flex items-end"

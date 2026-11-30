@@ -7,19 +7,13 @@ export interface Project {
   stack?: string[];
   repoUrl?: string;
   demoUrl?: string;
-  effect?: {
-    bgClass?: string;
-    animationSpeed?: number;
-    colors?: number[][];
-    dotSize?: number;
-    opacities?: number[];
-  };
+  /** Preview picture for the card and the 3D view: a demo screenshot under /projects, or an older cover image. */
   image?: string;
   /** Shown in the first row of the grid before "Show all projects". */
   featured?: boolean;
 }
 
-export type ProjectCardProps = Pick<Project, "title" | "description" | "stack" | "repoUrl" | "demoUrl" | "effect"> & {
+export type ProjectCardProps = Pick<Project, "title" | "description" | "stack" | "repoUrl" | "demoUrl" | "image"> & {
   className?: string;
 };
 

@@ -1,29 +1,10 @@
 "use client";
 
 import * as React from "react";
-import dynamic from "next/dynamic";
-import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
+import { ArrowUpRight, Code2, Github } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ProjectCardProps } from "@/lib/types";
-
-// WebGL effect only needed on hover: keep three.js out of the initial bundle.
-const CanvasRevealEffect = dynamic(
-  () => import("@/components/ui/canvas-reveal-effect").then((m) => m.CanvasRevealEffect),
-  { ssr: false }
-);
-
-/** True only for mouse-like pointers with motion allowed; touch and reduced-motion users get the plain card. */
-function useFancyHover() {
-  const [enabled, setEnabled] = React.useState(false);
-  React.useEffect(() => {
-    const query = window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
-    const update = () => setEnabled(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-  return enabled;
-}
 
 /** True while the element's text is cut off by line-clamp. */
 function useIsClamped<T extends HTMLElement>(ref: React.RefObject<T | null>, enabled: boolean) {
@@ -40,162 +21,136 @@ function useIsClamped<T extends HTMLElement>(ref: React.RefObject<T | null>, ena
   return clamped;
 }
 
-export function ProjectCard({
-  title,
-  description,
-  stack = [],
-  repoUrl,
-  demoUrl,
-  effect = { bgClass: "bg-neutral-900", animationSpeed: 3, colors: [[125, 211, 252]], dotSize: 2 },
-  className,
-}: ProjectCardProps) {
-  const fancy = useFancyHover();
-  const [active, setActive] = React.useState(false);
-  const hovered = fancy && active;
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500";
 
+const action = `inline-flex min-h-11 items-center gap-1.5 rounded-md px-4 text-sm font-medium transition-colors ${focusRing}`;
+
+export function ProjectCard({ title, description, stack = [], repoUrl, demoUrl, image, className }: ProjectCardProps) {
   const [expanded, setExpanded] = React.useState(false);
   const descriptionId = React.useId();
   const descriptionRef = React.useRef<HTMLParagraphElement>(null);
   const clamped = useIsClamped(descriptionRef, !expanded);
 
-  // Over the dark effect background everything turns light.
-  const hoverText = hovered ? { color: "#ffffff" } : undefined;
-  const hoverMuted = hovered ? { color: "#e5e7eb" } : undefined;
-  const hoverBorder = hovered ? { borderColor: "#ffffff" } : undefined;
-
-  const MAX_TAGS = 2;
+  const MAX_TAGS = 3;
   const shownTags = stack.slice(0, MAX_TAGS);
   const hiddenTags = stack.slice(MAX_TAGS);
 
+  const picture = image ? (
+    <Image
+      src={image}
+      // decorative: the title and description right below say what it is
+      alt=""
+      fill
+      sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+      className="object-cover object-top transition-transform duration-300 motion-safe:group-hover:scale-[1.03]"
+    />
+  ) : (
+    <div className="flex h-full flex-col items-center justify-center gap-2 text-neutral-500 dark:text-neutral-400">
+      <Code2 className="h-7 w-7" aria-hidden />
+      <span className="text-xs font-medium">Source code only</span>
+    </div>
+  );
+
   return (
     <article
-      onMouseEnter={() => setActive(true)}
-      onMouseLeave={() => setActive(false)}
-      onFocus={() => setActive(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setActive(false);
-      }}
       className={cn(
-        "group/canvas-card relative h-72 overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800",
+        "group flex h-full flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition-[box-shadow,border-color,translate] duration-200 hover:border-neutral-300 hover:shadow-lg motion-safe:hover:-translate-y-0.5 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:border-neutral-700 dark:hover:shadow-black/40",
         className
       )}
     >
-      {/* Hover background */}
-      <AnimatePresence>
-        {hovered && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute inset-0"
-            aria-hidden
-          >
-            <CanvasRevealEffect
-              animationSpeed={effect.animationSpeed ?? 3}
-              containerClassName={effect.bgClass ?? "bg-neutral-900"}
-              colors={effect.colors ?? [[125, 211, 252]]}
-              dotSize={effect.dotSize ?? 2}
-              opacities={effect.opacities}
-            />
-            <div className="absolute inset-0 [mask-image:radial-gradient(400px_at_center,white,transparent)] bg-black/40 dark:bg-black/70" />
-          </motion.div>
+      {/* Preview: clicking the screenshot opens the demo as a mouse shortcut; the button below is the real link */}
+      <div className="relative aspect-[16/10] shrink-0 overflow-hidden border-b border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900">
+        {image && demoUrl ? (
+          <a href={demoUrl} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
+            {picture}
+          </a>
+        ) : (
+          picture
         )}
-      </AnimatePresence>
+      </div>
 
-      {/* Foreground: fixed rows so every card lines up; long text is trimmed to leave the effect visible */}
-      <div className="relative z-10 flex h-full flex-col p-5">
-        <h3 className="line-clamp-2 h-14 text-lg font-semibold leading-7 tracking-tight" style={hoverText}>
-          {title}
-        </h3>
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="line-clamp-2 text-lg font-semibold leading-7 tracking-tight">{title}</h3>
 
-        {/* Trimmed by default so the effect stays visible; "Read more" or "+N" shows it all */}
-        <div className={cn("min-h-0", expanded ? "flex-1 overflow-y-auto" : "shrink-0")}>
-          {description && (
-            <>
-              <p
-                id={descriptionId}
-                ref={descriptionRef}
+        {description && (
+          <>
+            <p
+              id={descriptionId}
+              ref={descriptionRef}
+              className={cn(
+                "mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300",
+                !expanded && "line-clamp-3 h-[4.3rem]"
+              )}
+            >
+              {description}
+            </p>
+            {/* the row is kept even when empty so every card's tags line up */}
+            {clamped || expanded ? (
+              <button
+                type="button"
+                onClick={() => setExpanded((v) => !v)}
+                aria-expanded={expanded}
+                aria-controls={descriptionId}
                 className={cn(
-                  "mt-2 text-sm leading-relaxed",
-                  !expanded && "line-clamp-3 h-[4.3rem]",
-                  !hovered && "text-neutral-600 dark:text-neutral-300"
+                  "mt-0.5 block h-6 cursor-pointer self-start rounded-sm text-xs font-medium leading-6 text-violet-700 underline underline-offset-4 hover:no-underline dark:text-violet-300",
+                  focusRing
                 )}
-                style={hoverMuted}
               >
-                {description}
-              </p>
-              {/* the row is kept even when empty so every card's tags line up */}
-              {clamped || expanded ? (
+                {expanded ? "Show less" : "Read more"}
+                <span className="sr-only"> about {title}</span>
+              </button>
+            ) : (
+              <div className="mt-0.5 h-6" aria-hidden />
+            )}
+          </>
+        )}
+
+        {!!stack.length && (
+          <ul
+            className={cn("mt-3 flex gap-2", expanded ? "flex-wrap" : "h-6 flex-nowrap overflow-hidden")}
+            aria-label="Tech stack"
+          >
+            {(expanded ? stack : shownTags).map((tag) => (
+              <li
+                key={tag}
+                className="shrink-0 whitespace-nowrap rounded-md bg-neutral-100 px-2 py-0.5 text-xs leading-5 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
+              >
+                {tag}
+              </li>
+            ))}
+            {hiddenTags.length > 0 && (
+              <li className="shrink-0">
                 <button
                   type="button"
                   onClick={() => setExpanded((v) => !v)}
                   aria-expanded={expanded}
-                  aria-controls={descriptionId}
+                  aria-label={expanded ? "Show fewer details" : `Show ${hiddenTags.length} more: ${hiddenTags.join(", ")}`}
                   className={cn(
-                    "mt-0.5 block h-6 cursor-pointer rounded-sm text-xs font-medium leading-6 underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500",
-                    !hovered && "text-violet-700 dark:text-violet-300"
+                    "cursor-pointer whitespace-nowrap rounded-md bg-neutral-100 px-2 py-0.5 text-xs font-medium leading-5 text-violet-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-violet-300 dark:hover:bg-neutral-700",
+                    focusRing
                   )}
-                  style={hoverText}
                 >
-                  {expanded ? "Show less" : "Read more"}
-                  <span className="sr-only"> about {title}</span>
+                  {expanded ? "Less" : `+${hiddenTags.length}`}
                 </button>
-              ) : (
-                <div className="mt-0.5 h-6" aria-hidden />
-              )}
-            </>
-          )}
-
-          {!!stack.length && (
-            <ul
-              className={cn("mt-3 flex gap-2", expanded ? "flex-wrap" : "h-6 flex-nowrap overflow-hidden")}
-              aria-label="Tech stack"
-            >
-              {(expanded ? stack : shownTags).map((tag) => (
-                <li
-                  key={tag}
-                  className={cn(
-                    "shrink-0 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs leading-4",
-                    !hovered && "border-neutral-200 dark:border-neutral-700"
-                  )}
-                  style={{ ...hoverText, ...hoverBorder }}
-                >
-                  {tag}
-                </li>
-              ))}
-              {hiddenTags.length > 0 && (
-                <li className="shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setExpanded((v) => !v)}
-                    aria-expanded={expanded}
-                    aria-label={expanded ? "Show fewer details" : `Show ${hiddenTags.length} more: ${hiddenTags.join(", ")}`}
-                    className={cn(
-                      "cursor-pointer whitespace-nowrap rounded-md border px-2 py-0.5 text-xs leading-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500",
-                      !hovered && "border-neutral-200 dark:border-neutral-700"
-                    )}
-                    style={{ ...hoverText, ...hoverBorder }}
-                  >
-                    {expanded ? "Less" : `+${hiddenTags.length}`}
-                  </button>
-                </li>
-              )}
-            </ul>
-          )}
-        </div>
+              </li>
+            )}
+          </ul>
+        )}
 
         {(repoUrl || demoUrl) && (
-          <div className="mt-auto flex shrink-0 gap-3">
+          <div className="mt-auto flex flex-wrap gap-2 pt-5">
             {demoUrl && (
               <a
                 href={demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center px-1 text-sm underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500"
-                style={hoverText}
-                aria-label={`Demo: ${title} (opens in new tab)`}
+                className={cn(
+                  action,
+                  "bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+                )}
+                aria-label={`Live demo: ${title} (opens in new tab)`}
               >
-                Demo
+                Live demo <ArrowUpRight className="h-4 w-4" aria-hidden />
               </a>
             )}
             {repoUrl && (
@@ -203,11 +158,10 @@ export function ProjectCard({
                 href={repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center px-1 text-sm underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500"
-                style={hoverText}
-                aria-label={`Repo: ${title} source code (opens in new tab)`}
+                className={cn(action, "border border-neutral-500/50 hover:bg-neutral-500/10")}
+                aria-label={`Code: ${title} on GitHub (opens in new tab)`}
               >
-                Repo
+                <Github className="h-4 w-4" aria-hidden /> Code
               </a>
             )}
           </div>

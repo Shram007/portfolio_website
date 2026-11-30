@@ -36,11 +36,11 @@ export default function Home() {
       {/* HERO */}
       <section
         id="home"
-        className="relative mx-auto flex min-h-dvh max-w-6xl flex-col justify-center px-4 pb-28 pt-28 sm:pb-24 md:px-6 lg:px-8"
+        className="relative mx-auto flex max-w-6xl flex-col justify-center overflow-x-clip px-4 pb-28 pt-24 md:px-6 md:pt-32 lg:px-8"
       >
         <Hero />
 
-        {/* decorative astronaut near the bottom of the hero */}
+        {/* decorative astronaut in the strip under the hero text */}
         <AstronautGuide />
       </section>
 
