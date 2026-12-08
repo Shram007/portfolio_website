@@ -5,6 +5,9 @@ export type { Project };
 const rawProjects: Omit<Project, "id">[] = [
   {
     title: "ClinicFlow",
+    category: "Voice AI",
+    highlight: "6 clinical keys, JSON-only output",
+    accent: "#a78bfa",
     featured: true,
     description: "Turns a doctor's voice recording into a structured SOAP note with audio readback through a three-stage STT, LLM and TTS pipeline. Enforces JSON-only output across 6 clinical keys with a raw-transcript fallback, and ships prompt versioning plus an LLM-as-judge eval pipeline that scores clinical accuracy per release.",
     stack: ["STT", "LLM", "TTS", "LLM-as-judge evals", "Docker", "CI/CD"],
@@ -14,6 +17,9 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Restaurant Voice Hub",
+    category: "Voice AI",
+    highlight: "Menu updates in seconds, not hours",
+    accent: "#fb923c",
     description: "Voice assistant that takes restaurant orders end to end, with a 5-tool agentic orchestration layer inside ElevenLabs Conversational AI and no human handoff. A real-time CSV knowledge-injection pipeline syncs live Supabase Postgres inventory to the agent, cutting menu updates from hours to seconds with no redeploy.",
     stack: ["React", "TypeScript", "FastAPI", "Python", "ElevenLabs API", "Supabase", "Vercel", "Render"],
     demoUrl: "https://restaurant-voice-hub.vercel.app/",
@@ -22,12 +28,19 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Travel Agent Atlas",
+    category: "Agents",
+    highlight: "4 LLMs, swappable at runtime",
+    accent: "#fbbf24",
+    image: "/projects/travel-agent-atlas.jpg",
     description: "Travel-planning agent that switches at runtime across 4 LLMs (Gemini 2.5 Pro, DeepSeek-R1, Llama 3.3, Qwen 2.5) behind one OpenAI-compatible proxy with per-request cost tracking. A ReAct loop dispatches tool calls through a unified router, with parallel Exa neural search for destinations, hotels and flights.",
     stack: ["ReAct agents", "Gemini 2.5 Pro", "DeepSeek-R1", "Llama 3.3", "Qwen 2.5", "Exa"],
     repoUrl: "https://github.com/Shram007/Travel-Agent",
   },
   {
     title: "Office Hub",
+    category: "Agents",
+    highlight: "Live status for every Claude Code session",
+    accent: "#f472b6",
     featured: true,
     description: "Local dashboard that turns every Claude Code project into a pixel-art desk coloured by live session status, fed by Claude Code hooks over Server-Sent Events with no API keys. A push-to-talk front desk (faster-whisper in, a persistent Claude process, Piper out) routes spoken requests to the right desk and session, and built-in terminals resume any session. Design is documented in 40+ ADRs.",
     stack: ["TypeScript", "Node.js", "Canvas", "Server-Sent Events", "Claude Code hooks", "node-pty", "faster-whisper", "Piper", "Vitest", "Playwright"],
@@ -37,6 +50,9 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Voice Tutor: Whiteboard Interviewer",
+    category: "Voice AI",
+    highlight: "Scored on 4 rubrics, hints checked by a second model",
+    accent: "#34d399",
     featured: true,
     description: "Spoken mock coding interview that runs locally: push-to-talk audio streams over a WebSocket to faster-whisper, Claude (or Ollama offline) plays the interviewer, and Piper speaks each reply sentence by sentence. Runs candidate Python against test cases in an isolated, time-limited process, scores submissions on 4 rubrics, and checks every hint with a second model pass so help never gives the solution away.",
     stack: ["Python", "FastAPI", "WebSockets", "faster-whisper", "Piper TTS", "Claude", "Ollama", "CodeMirror"],
@@ -46,6 +62,9 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Job Search Pipeline",
+    category: "Agents",
+    highlight: "200+ company job boards scanned",
+    accent: "#60a5fa",
     description: "Automated job-search pipeline that scans 200+ company boards across Greenhouse, Ashby, Lever and other ATSes, screens roles with deterministic filters locked by a golden regression baseline, and ranks them by skill fit into a local dashboard with an apply queue. One-click resume tailoring runs on Claude Code in the cloud or locally, and an optional Ollama layer runs in shadow mode, never allowed to turn a reject into a keep.",
     stack: ["Python", "SQLite", "ATS APIs", "Claude Code", "Ollama", "pytest", "GitHub Actions"],
     // Static demo with made-up roles, built in the private job-search repo (python tools/demo/build.py) and copied to public/demos/job-search.
@@ -54,6 +73,9 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Watch Together",
+    category: "Full-stack",
+    highlight: "Two clients started playback 1 ms apart",
+    accent: "#f87171",
     description: "Self-hosted watch party that keeps viewers in sync with a server-authoritative timeline, NTP-style clock offsets and scheduled starts (two clients began playing 1 ms apart in testing), corrected by a proportional drift controller with hysteresis. Adds resumable chunked uploads, automatic ffmpeg conversion with an opt-in adaptive HLS ladder, and a peer-to-peer WebRTC video call.",
     stack: ["Node.js", "Express", "WebSockets", "WebRTC", "hls.js", "ffmpeg", "Tailscale"],
     // Static demo with made-up films and a scripted friend, built in the private watch-together repo (node demo/build.js on its demo-mode branch) and copied to public/demos/watch-together.
@@ -62,12 +84,19 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Vital View: Your AI Copilot for Doctors",
+    category: "Voice AI",
+    highlight: "Voice-first clinical briefings",
+    accent: "#fb7185",
+    image: "/projects/vital-view.jpg",
     description: "Voice-first AI agent that transforms chaotic medical data review into streamlined, clinically-aware briefings for healthcare professionals.",
     stack: ["React", "Node.js", "AI/ML", "Voice Recognition", "Healthcare APIs"],
     repoUrl: "https://github.com/Shram007/VitalView.git",
   },
   {
     title: "AI QA Engineer",
+    category: "Agents",
+    highlight: "Autonomous browser tests, failures logged to Sentry",
+    accent: "#22d3ee",
     description: "AI QA Engineer is a browser- and CLI-based QA automation tool that uses AI agents to run autonomous browser tests, log failures to Sentry, and provide intelligent analysis using LLMs (Claude or GPT-4).",
     stack: ["Python", "OpenAI", "Daytona", "Sentry", "TypeScript", "Browser-use"],
     demoUrl: "https://veridion-delta.vercel.app/",
@@ -76,6 +105,9 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Resume Generator",
+    category: "Full-stack",
+    highlight: "ATS-friendly output with live preview",
+    accent: "#2dd4bf",
     description: "Web app that generates ATS-friendly resumes with live preview and conditional form validation.",
     stack: ["React", "Node.js", "Java", "Spring Boot"],
     repoUrl: "https://github.com/Shram007/AWT_project.git",
@@ -83,6 +115,9 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "E-Learning Course Management System",
+    category: "Full-stack",
+    highlight: "100+ users supported",
+    accent: "#e879f9",
     description: "Full-stack platform with MySQL + Flask/Django to manage courses, automate grading, and support 100+ users.",
     stack: ["Python", "MySQL", "Flask", "Django"],
     repoUrl: "https://github.com/Shram007/Course-Management-System.git",
@@ -90,18 +125,27 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Redesigning Residual Connections",
+    category: "ML research",
+    highlight: "20% faster training",
+    accent: "#818cf8",
     description: "Benchmarked ResNet, VGG-16, and AlexNet variants on CIFAR-10, improving gradient stability by 15% and training time by 20%.",
     stack: ["PyTorch", "Matplotlib"],
     image: "/logos/residual.jpeg",
   },
   {
     title: "Traffic Sign Detection",
+    category: "ML research",
+    highlight: "95% accuracy on 5,000+ signs",
+    accent: "#ef4444",
     description: "CNN model with 95% accuracy on 5,000+ signs and a GUI for real-time classification on CPU.",
     stack: ["TensorFlow", "CNN", "Tkinter/PyQt"],
     image: "/logos/trafficsigns.jpeg",
   },
   {
     title: "Movie Recommendation System",
+    category: "ML research",
+    highlight: "+18% recommendation precision",
+    accent: "#c4b5fd",
     description: "Matrix factorization model with temporal awareness, improving recommendation precision by 18%.",
     stack: ["Python", "NumPy", "SciPy"],
     image: "/logos/recsys.jpeg",

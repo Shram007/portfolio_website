@@ -72,43 +72,37 @@ test("command palette opens with Ctrl+K, filters and closes", async ({ page }) =
   await expect(dialog).toBeHidden();
 });
 
-test("projects grid expands and the 3D view loads on demand", async ({ page }) => {
+test("project shelf opens a project, filters by kind and steps with the keyboard", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  const list = page.locator("#project-list > li");
-  await expect(list).toHaveCount(3);
-  await page.getByRole("button", { name: /show all projects/i }).click();
-  await expect(list).toHaveCount(14);
+  const spines = page.locator("[data-shelf-spine]");
+  const title = page.locator("#project-detail-title");
+  await expect(spines).toHaveCount(14);
+  await expect(title).toHaveText("ClinicFlow");
 
-  await page.getByRole("group", { name: "Projects view" }).getByRole("button", { name: "3D" }).click();
-  await expect(page.getByRole("button", { name: /open details/i }).first()).toBeAttached();
-  await page.getByRole("button", { name: /open details/i }).first().click({ force: true });
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
+  await spines.filter({ hasText: "Travel Agent Atlas" }).click();
+  await expect(title).toHaveText("Travel Agent Atlas");
+  await expect(page.locator("#project-detail").getByText("DeepSeek-R1", { exact: true })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Screenshot of Travel Agent Atlas" })).toBeVisible();
+
+  await page.getByRole("group", { name: /filter projects/i }).getByRole("button", { name: /ML research/ }).click();
+  await expect(spines).toHaveCount(3);
+  await expect(title).toHaveText("Redesigning Residual Connections");
+  await page.getByRole("button", { name: "Next project" }).click();
+  await expect(title).toHaveText("Traffic Sign Detection");
+
+  await spines.filter({ hasText: "Traffic Sign Detection" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(title).toHaveText("Movie Recommendation System");
+  await expect(spines.filter({ hasText: "Movie Recommendation System" })).toBeFocused();
 });
 
-test("project card text expands on click and collapses again", async ({ page }) => {
+test("featured projects lead the shelf", async ({ page }) => {
   await page.goto("/");
-  await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: /show all projects/i }).click();
-  const card = page
-    .locator("#project-list > li")
-    .filter({ has: page.getByRole("heading", { name: "Travel Agent Atlas" }) });
-  const readMore = card.getByRole("button", { name: /^read more/i });
-  await expect(readMore).toHaveAttribute("aria-expanded", "false");
-  await readMore.click();
-  await expect(card.getByRole("button", { name: /^show less/i })).toHaveAttribute("aria-expanded", "true");
-  await expect(card.getByText("DeepSeek-R1", { exact: true })).toBeVisible();
-  await card.getByRole("button", { name: /show fewer/i }).click();
-  await expect(card.getByRole("button", { name: /^read more/i })).toHaveAttribute("aria-expanded", "false");
-});
-
-test("featured projects lead the grid", async ({ page }) => {
-  await page.goto("/");
-  const titles = page.locator("#project-list > li h3");
-  await expect(titles).toHaveText(["ClinicFlow", "Office Hub", "Voice Tutor: Whiteboard Interviewer"]);
+  const names = page.locator("[data-shelf-spine]");
+  await expect(names.nth(0)).toContainText("ClinicFlow");
+  await expect(names.nth(1)).toContainText("Office Hub");
+  await expect(names.nth(2)).toContainText("Voice Tutor: Whiteboard Interviewer");
 });
 
 test("experience: hover, keyboard and click focus a role", async ({ page }) => {

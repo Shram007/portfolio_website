@@ -7,15 +7,20 @@ export interface Project {
   stack?: string[];
   repoUrl?: string;
   demoUrl?: string;
-  /** Preview picture for the card and the 3D view: a demo screenshot under /projects, or an older cover image. */
+  /** Picture shown in the open shelf window: a 960x600 screenshot under /projects, or an older cover image. */
   image?: string;
-  /** Shown in the first row of the grid before "Show all projects". */
+  /** Featured projects open first on the shelf. */
   featured?: boolean;
+  /** Kind of work; picks the shelf filter and the generated cover pattern. */
+  category: ProjectCategory;
+  /** One-line headline result shown beside the description. */
+  highlight: string;
+  /** Accent colour (hex) for the project's cover and highlights. */
+  accent: string;
 }
 
-export type ProjectCardProps = Pick<Project, "title" | "description" | "stack" | "repoUrl" | "demoUrl" | "image"> & {
-  className?: string;
-};
+export const PROJECT_CATEGORIES = ["Voice AI", "Agents", "Full-stack", "ML research"] as const;
+export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number];
 
 export interface SkillsData {
   [category: string]: string[];
