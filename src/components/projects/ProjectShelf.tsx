@@ -149,7 +149,7 @@ export default function ProjectShelf() {
           const on = p.id === active.id;
           return (
             <li key={p.id} className={cn(styles.slice, on && styles.on)} style={accentStyle(p)} data-shelf-item>
-              <ProjectCover id={p.id} category={p.category} accent={p.accent} className={styles.cover} />
+              <ProjectCover id={p.id} className={styles.cover} />
 
               <button
                 ref={(el) => {

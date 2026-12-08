@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverShapes } from "@/lib/projectCovers";
+import { coverShapes, coverSvg } from "@/lib/projectCovers";
 import { projects } from "@/lib/data/projects";
 import { PROJECT_CATEGORIES } from "@/lib/types";
 
@@ -35,5 +35,14 @@ describe("project shelf data", () => {
       expect(p.highlight.trim()).not.toBe("");
       expect(p.accent).toMatch(/^#[0-9a-f]{6}$/i);
     }
+  });
+});
+
+describe("coverSvg", () => {
+  it("serialises a standalone SVG in the project's accent", () => {
+    const svg = coverSvg("Agents", 4, "#22d3ee");
+    expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true);
+    expect(svg).toContain('stroke="#22d3ee"');
+    expect(svg.endsWith("</svg>")).toBe(true);
   });
 });

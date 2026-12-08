@@ -116,3 +116,33 @@ export function coverShapes(category: ProjectCategory, seed: number): CoverShape
       return contours(R, seed);
   }
 }
+
+/** Opacity to two decimals keeps the files small. */
+const op = (n: number) => Math.round(n * 100) / 100;
+
+function shapeToSvg(s: CoverShape, accent: string): string {
+  if (s.kind === "path") return `<path d="${s.d}" stroke-opacity="${op(s.opacity)}"/>`;
+  if (s.kind === "circle")
+    return s.fill
+      ? `<circle cx="${s.cx}" cy="${s.cy}" r="${s.r}" fill="${accent}" fill-opacity="${op(s.opacity)}" stroke="none"/>`
+      : `<circle cx="${s.cx}" cy="${s.cy}" r="${s.r}" stroke-opacity="${op(s.opacity)}"/>`;
+  return s.fill
+    ? `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" fill="${accent}" fill-opacity="${op(s.opacity)}" stroke="none"/>`
+    : `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" stroke-opacity="${op(s.opacity)}"/>`;
+}
+
+/**
+ * The whole cover as a standalone SVG document. Served as a static file at build time,
+ * so the browser paints it as an image and no JavaScript runs for it.
+ */
+export function coverSvg(category: ProjectCategory, seed: number, accent: string): string {
+  const shapes = coverShapes(category, seed).map((s) => shapeToSvg(s, accent)).join("");
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${COVER_W} ${COVER_H}" preserveAspectRatio="xMidYMid slice">` +
+    `<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0a10"/><stop offset="1" stop-color="${accent}" stop-opacity="0.2"/></linearGradient>` +
+    `<radialGradient id="v" cx="0.5" cy="0.5" r="0.65"><stop offset="0.2" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient></defs>` +
+    `<rect width="${COVER_W}" height="${COVER_H}" fill="#0b0a10"/><rect width="${COVER_W}" height="${COVER_H}" fill="url(#t)"/>` +
+    `<g stroke="${accent}" fill="none" stroke-width="1.2" stroke-linejoin="round">${shapes}</g>` +
+    `<rect width="${COVER_W}" height="${COVER_H}" fill="url(#v)"/></svg>`
+  );
+}
