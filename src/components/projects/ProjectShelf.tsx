@@ -191,7 +191,7 @@ export default function ProjectShelf() {
                       {p.image && (
                         <Image
                           src={p.image}
-                          alt={`Screenshot of ${p.title}`}
+                          alt={p.image.endsWith("-architecture.svg") ? `Architecture diagram of ${p.title}` : `Screenshot of ${p.title}`}
                           fill
                           sizes="(min-width: 1024px) 720px, 100vw"
                           className={styles.shot}

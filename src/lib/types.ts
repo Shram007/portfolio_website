@@ -7,7 +7,7 @@ export interface Project {
   stack?: string[];
   repoUrl?: string;
   demoUrl?: string;
-  /** Picture shown in the open shelf window: a 960x600 screenshot under /projects, or an older cover image. */
+  /** Picture shown in the open shelf window: a 960x600 screenshot or architecture diagram under /projects (diagrams come from scripts/architecture-diagrams.mjs). */
   image?: string;
   /** Featured projects open first on the shelf. */
   featured?: boolean;
