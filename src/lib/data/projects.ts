@@ -111,7 +111,7 @@ const rawProjects: Omit<Project, "id">[] = [
     description: "Web app that generates ATS-friendly resumes with live preview and conditional form validation.",
     stack: ["React", "Node.js", "Java", "Spring Boot"],
     repoUrl: "https://github.com/Shram007/AWT_project.git",
-    image: "/logos/resumegen.jpeg",
+    image: "/projects/resume-generator-architecture.svg",
   },
   {
     title: "E-Learning Course Management System",
@@ -121,7 +121,7 @@ const rawProjects: Omit<Project, "id">[] = [
     description: "Full-stack platform with MySQL + Flask/Django to manage courses, automate grading, and support 100+ users.",
     stack: ["Python", "MySQL", "Flask", "Django"],
     repoUrl: "https://github.com/Shram007/Course-Management-System.git",
-    image: "/logos/elearning.jpeg",
+    image: "/projects/e-learning-cms-architecture.svg",
   },
   {
     title: "Redesigning Residual Connections",
@@ -130,7 +130,7 @@ const rawProjects: Omit<Project, "id">[] = [
     accent: "#818cf8",
     description: "Benchmarked ResNet, VGG-16, and AlexNet variants on CIFAR-10, improving gradient stability by 15% and training time by 20%.",
     stack: ["PyTorch", "Matplotlib"],
-    image: "/logos/residual.jpeg",
+    image: "/projects/residual-connections-architecture.svg",
   },
   {
     title: "Traffic Sign Detection",
@@ -139,7 +139,7 @@ const rawProjects: Omit<Project, "id">[] = [
     accent: "#ef4444",
     description: "CNN model with 95% accuracy on 5,000+ signs and a GUI for real-time classification on CPU.",
     stack: ["TensorFlow", "CNN", "Tkinter/PyQt"],
-    image: "/logos/trafficsigns.jpeg",
+    image: "/projects/traffic-sign-detection-architecture.svg",
   },
   {
     title: "Movie Recommendation System",
@@ -148,7 +148,7 @@ const rawProjects: Omit<Project, "id">[] = [
     accent: "#c4b5fd",
     description: "Matrix factorization model with temporal awareness, improving recommendation precision by 18%.",
     stack: ["Python", "NumPy", "SciPy"],
-    image: "/logos/recsys.jpeg",
+    image: "/projects/movie-recommendations-architecture.svg",
   }
 ];
 
