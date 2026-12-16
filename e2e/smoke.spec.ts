@@ -97,6 +97,26 @@ test("project shelf opens a project, filters by kind and steps with the keyboard
   await expect(spines.filter({ hasText: "Movie Recommendation System" })).toBeFocused();
 });
 
+test("how I build: the stack opens as you scroll past it", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const stack = page.locator("#stack");
+  await expect(stack.getByRole("heading", { name: "How I build" })).toBeVisible();
+  await expect(stack.getByRole("listitem")).toHaveCount(5);
+  await expect(stack.getByRole("heading", { level: 3 }).first()).toContainText("Interface");
+
+  // Pinned on a wide screen with a mouse: stacked on arrival, fully apart near the end of the band.
+  const band = stack.locator("> div");
+  const top = await band.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const height = await band.evaluate((el) => el.getBoundingClientRect().height);
+  expect(height).toBeGreaterThan(page.viewportSize()!.height * 1.5);
+  const p = () => stack.locator("[style*='--scroll-p']").evaluate((el) => Number(getComputedStyle(el).getPropertyValue("--scroll-p")));
+  await page.evaluate((y) => window.scrollTo(0, y), top - 200);
+  await expect.poll(p).toBeLessThan(0.05);
+  await page.evaluate((y) => window.scrollTo(0, y), top + height * 0.9);
+  await expect.poll(p).toBeGreaterThan(0.95);
+});
+
 test("featured projects lead the shelf", async ({ page }) => {
   await page.goto("/");
   const names = page.locator("[data-shelf-spine]");
@@ -226,5 +246,15 @@ test.describe("mobile", () => {
     await expect(menu).toBeVisible();
     await menu.getByRole("link", { name: "Projects" }).click();
     await expect(menu).toBeHidden();
+  });
+
+  test("the build stack is drawn already apart, with no pinning", async ({ page }) => {
+    await page.goto("/");
+    const band = page.locator("#stack > div");
+    expect(await band.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(1400);
+    const label = page.locator("#stack li").last().locator("h3");
+    await label.scrollIntoViewIfNeeded();
+    await expect(label).toBeVisible();
+    expect(await label.evaluate((el) => Number(getComputedStyle(el.parentElement!).opacity))).toBe(1);
   });
 });

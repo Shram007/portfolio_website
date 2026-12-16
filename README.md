@@ -67,3 +67,4 @@ Most content changes are edits to `src/lib/data/*`. A project with `featured: tr
 
 - Security headers, including a Content Security Policy, are set in `next.config.ts`. Only the Voice Tutor demo is allowed to use the microphone.
 - Animations respect the system Reduce Motion setting.
+- The "How I build" stack under the hero (`components/visuals/ExplodedStack.tsx`, layers in `lib/data/buildStack.ts`) pins and comes apart as you scroll on wide screens with a mouse. On touch screens, narrow screens and with Reduce Motion it is drawn already apart, with no pinning. The CSS makes that choice, so there is no layout shift on load.
