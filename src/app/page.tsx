@@ -7,6 +7,7 @@ import ContactSection from "@/components/sections/ContactSection";
 import LazyStarfield from "@/components/visuals/LazyStarfield";
 import AstronautGuide from "@/components/visuals/AstronautGuide";
 import Hero from "@/components/sections/Hero";
+import ExplodedStack from "@/components/visuals/ExplodedStack";
 import { GITHUB_URL, LINKEDIN_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { educationData } from "@/lib/data/education";
 
@@ -42,6 +43,11 @@ export default function Home() {
 
         {/* decorative astronaut in the strip under the hero text */}
         <AstronautGuide />
+      </section>
+
+      {/* HOW I BUILD: the page's one showcase effect, an exploded stack */}
+      <section id="stack" aria-labelledby="stack-title">
+        <ExplodedStack />
       </section>
 
       {/* PROJECTS */}
