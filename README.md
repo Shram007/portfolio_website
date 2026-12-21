@@ -48,10 +48,10 @@ CI (`.github/workflows/ci.yml`) runs all of these on every pull request and on p
 src/
   app/                 layout, home page, 404, OG image, robots, sitemap, /api/contact
   components/
-    sections/          Hero, Projects (grid and 3D), Experience, About, Skills, Contact
+    sections/          Hero, Projects, Experience, About, Skills, Contact
     site/              Nav and command palette
     game/              Mission Control
-    projects/, ui/     Project card and shared UI pieces
+    projects/, ui/     Project index (in, steps, out) and shared UI pieces
     visuals/           Starfield and the astronaut guide
   lib/
     data/              Site content: projects, experience, education, skills

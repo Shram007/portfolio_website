@@ -72,37 +72,37 @@ test("command palette opens with Ctrl+K, filters and closes", async ({ page }) =
   await expect(dialog).toBeHidden();
 });
 
-test("project shelf opens a project, filters by kind and steps with the keyboard", async ({ page }) => {
+test("projects open one at a time and show their steps", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  const spines = page.locator("[data-shelf-spine]");
-  const title = page.locator("#project-detail-title");
-  await expect(spines).toHaveCount(14);
-  await expect(title).toHaveText("ClinicFlow");
+  const rows = page.locator("[data-project-row]");
+  await expect(rows).toHaveCount(14);
 
-  await spines.filter({ hasText: "Travel Agent Atlas" }).click();
-  await expect(title).toHaveText("Travel Agent Atlas");
-  await expect(page.locator("#project-detail").getByText("DeepSeek-R1", { exact: true })).toBeVisible();
-  await expect(page.getByRole("img", { name: "Screenshot of Travel Agent Atlas" })).toBeVisible();
+  const clinic = page.getByRole("button", { name: /^ClinicFlow/ });
+  await expect(clinic).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("region", { name: "ClinicFlow" })).toContainText("Speech to text");
 
-  await page.getByRole("group", { name: /filter projects/i }).getByRole("button", { name: /ML research/ }).click();
-  await expect(spines).toHaveCount(3);
-  await expect(title).toHaveText("Redesigning Residual Connections");
-  await page.getByRole("button", { name: "Next project" }).click();
-  await expect(title).toHaveText("Traffic Sign Detection");
+  const atlas = page.getByRole("button", { name: /^Travel Agent Atlas/ });
+  await atlas.click();
+  await expect(atlas).toHaveAttribute("aria-expanded", "true");
+  await expect(clinic).toHaveAttribute("aria-expanded", "false");
+  const region = page.getByRole("region", { name: "Travel Agent Atlas" });
+  await expect(region).toContainText("DeepSeek-R1");
+  await expect(region.getByRole("img", { name: "Screenshot of Travel Agent Atlas" })).toBeVisible();
 
-  await spines.filter({ hasText: "Traffic Sign Detection" }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(title).toHaveText("Movie Recommendation System");
-  await expect(spines.filter({ hasText: "Movie Recommendation System" })).toBeFocused();
+  // Keyboard: Enter closes the open row again.
+  await atlas.focus();
+  await page.keyboard.press("Enter");
+  await expect(atlas).toHaveAttribute("aria-expanded", "false");
 });
 
-test("featured projects lead the shelf", async ({ page }) => {
+test("projects are grouped by kind with featured ones first", async ({ page }) => {
   await page.goto("/");
-  const names = page.locator("[data-shelf-spine]");
-  await expect(names.nth(0)).toContainText("ClinicFlow");
-  await expect(names.nth(1)).toContainText("Office Hub");
-  await expect(names.nth(2)).toContainText("Voice Tutor: Whiteboard Interviewer");
+  const voice = page.getByRole("region", { name: "Voice AI" }).locator("[data-project-row]");
+  await expect(voice.nth(0)).toContainText("ClinicFlow");
+  await expect(voice.nth(1)).toContainText("Voice Tutor: Whiteboard Interviewer");
+  const agents = page.getByRole("region", { name: "Agents" }).locator("[data-project-row]");
+  await expect(agents.nth(0)).toContainText("Office Hub");
 });
 
 test("experience: hover, keyboard and click focus a role", async ({ page }) => {

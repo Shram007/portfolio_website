@@ -1,14 +1,17 @@
-import ProjectShelf from "@/components/projects/ProjectShelf";
+import ProjectFlows from "@/components/projects/ProjectFlows";
 import Section from "@/components/ui/Section";
 import SectionHeader from "@/components/ui/SectionHeader";
 
 export default function ProjectsSection() {
   return (
     <div className="section-enter">
-      {/* A little wider than other sections so the open screen has room beside the spines. */}
-      <Section ariaLabelledby="projects-title" className="max-w-7xl">
-        <SectionHeader title="Projects" subtitle="A showcase of my work" titleId="projects-title" />
-        <ProjectShelf />
+      <Section ariaLabelledby="projects-title">
+        <SectionHeader
+          title="Projects"
+          subtitle="What each one takes in, and what it gives back"
+          titleId="projects-title"
+        />
+        <ProjectFlows />
       </Section>
     </div>
   );
