@@ -1,5 +1,5 @@
 /* Projects as an index of systems. Each row: name | what it takes in | wire with one bead per step | what it gives back.
-   The open row lights its wire and beads in order, then shows the steps, the screen and the links.
+   The open row lights its wire and beads in order, then draws the full path (in, steps, out) beside the screen and links.
    Below 768px the four parts stack. */
 
 .root {
@@ -15,24 +15,6 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-
-/* ---------- column legend ---------- */
-.legend {
-  display: none;
-}
-@media (min-width: 768px) {
-  .legend {
-    display: grid;
-    grid-template-columns: var(--cols);
-    gap: var(--gap);
-    padding: 0 0.75rem 0.75rem;
-    color: var(--muted-foreground);
-    font-size: 0.8125rem;
-  }
-  .legend span:nth-child(2) {
-    text-align: right;
-  }
 }
 
 /* ---------- groups ---------- */
@@ -95,14 +77,15 @@
 }
 .in {
   color: var(--muted-foreground);
+  font-size: 1.0625rem;
   text-align: right;
   line-height: 1.4;
 }
 .out {
-  font-size: 1.0625rem;
+  font-size: 1.25rem;
   font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
 }
 
 /* ---------- the wire ---------- */
@@ -199,8 +182,98 @@
   padding: 0.25rem 0.75rem 2.25rem;
 }
 
-.shot {
+/* The full path: input, one bead per step, output. The line draws down and the beads light in order. */
+.path {
+  position: relative;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.pathLabel {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.pathIn,
+.pathOut {
+  position: relative;
   margin: 0;
+  padding-left: 1.75rem;
+}
+.pathIn {
+  color: var(--muted-foreground);
+}
+.pathOut {
+  margin-top: 0.875rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.pathIn::before,
+.pathOut::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0.35rem;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--pc);
+  border-radius: 2px;
+  background: var(--background);
+}
+.pathOut::before {
+  background: var(--pc);
+}
+.steps {
+  position: relative;
+  list-style: none;
+  margin: 0.875rem 0 0;
+  padding: 0 0 0 1.75rem;
+}
+/* the line runs from the input box, past every bead, to the output box */
+.pathIn::after,
+.steps::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  width: 1.5px;
+  background: var(--pc);
+}
+.pathIn::after {
+  top: calc(0.35rem + 11px);
+  bottom: 0;
+}
+.steps::before {
+  top: -0.875rem;
+  bottom: calc(-0.875rem - 0.35rem);
+}
+.steps li {
+  position: relative;
+}
+.steps li + li {
+  margin-top: 0.625rem;
+}
+.steps li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.75rem + 4px);
+  top: 0.45rem;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--pc);
+  border-radius: 50%;
+  background: var(--pc);
+}
+.row[data-open] .steps li::before {
+  animation: bead 0.35s var(--ease) both;
+  animation-delay: calc(120ms + var(--i) * 110ms);
+}
+
+.detail {
+  min-width: 0;
+}
+.shot {
+  margin: 0 0 1.25rem;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 0.625rem;
@@ -211,46 +284,29 @@
   width: 100%;
   height: auto;
 }
-
-.text {
-  max-width: 38rem;
+.description {
+  max-width: 40rem;
+  margin: 0;
   font-size: 0.9375rem;
   line-height: 1.6;
 }
-.description {
-  margin: 0;
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 1.25rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
-.label {
-  margin: 1.25rem 0 0.375rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-.steps {
-  margin: 0;
-  padding-left: 1.4rem;
-}
-.steps li + li {
-  margin-top: 0.2rem;
-}
-.steps li::marker {
-  color: var(--muted-foreground);
-  font-variant-numeric: tabular-nums;
-}
-.result,
-.stack {
-  margin: 1rem 0 0;
-}
-.result span,
-.stack span {
-  display: block;
+.facts dt {
   color: var(--muted-foreground);
   font-size: 0.8125rem;
 }
+.facts dd {
+  margin: 0;
+}
 .result {
   font-weight: 600;
-}
-.stack {
-  color: var(--muted-foreground);
 }
 .links {
   display: flex;
@@ -274,21 +330,18 @@
   border-radius: 2px;
 }
 
-/* Desktop: the open panel lines up under the "takes in" and "gives back" columns. */
+/* Desktop: the path sits under "takes in", the screen and details under the wire and "gives back". */
 @media (min-width: 768px) {
   .body {
     grid-template-columns: var(--cols);
     column-gap: var(--gap);
+    padding-top: 0.5rem;
   }
-  .shot {
-    grid-column: 2 / span 2;
-    align-self: start;
+  .path {
+    grid-column: 2;
   }
-  .text {
-    grid-column: 4;
-  }
-  .body > .text:only-child {
-    grid-column: 2 / -1;
+  .detail {
+    grid-column: 3 / -1;
   }
 }
 
@@ -311,6 +364,12 @@
   .wire {
     width: min(100%, 11rem);
   }
+  .in {
+    font-size: 1rem;
+  }
+  .out {
+    font-size: 1.125rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -320,7 +379,8 @@
     transition: none;
   }
   .row[data-open] .wire::before,
-  .row[data-open] .wire i {
+  .row[data-open] .wire i,
+  .row[data-open] .steps li::before {
     animation: none;
   }
 }

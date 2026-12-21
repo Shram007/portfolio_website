@@ -67,38 +67,49 @@ function Row({ project, open, onToggle }: { project: Project; open: boolean; onT
       <div id={panelId} role="region" aria-labelledby={titleId} className={styles.panel} inert={!open}>
         <div className={styles.panelInner}>
           <div className={styles.body}>
-            {project.image && (
-              <figure className={styles.shot}>
-                <Image
-                  src={project.image}
-                  alt={project.image.endsWith("-architecture.svg") ? `Architecture diagram of ${project.title}` : `Screenshot of ${project.title}`}
-                  width={960}
-                  height={600}
-                  sizes="(min-width: 1024px) 520px, 100vw"
-                />
-              </figure>
-            )}
-            <div className={styles.text}>
-              {project.description && <p className={styles.description}>{project.description}</p>}
-
-              <h5 className={styles.label} id={`${panelId}-steps`}>
-                How it gets from one to the other
-              </h5>
-              <ol className={styles.steps} aria-labelledby={`${panelId}-steps`}>
-                {flow.steps.map((s) => (
-                  <li key={s}>{s}</li>
+            <div className={styles.path}>
+              <p className={styles.pathIn}>
+                <span className={styles.pathLabel}>Takes in</span>
+                {flow.in}
+              </p>
+              <ol className={styles.steps} aria-label={`How ${project.title} works, step by step`}>
+                {flow.steps.map((s, i) => (
+                  <li key={s} style={{ "--i": i } as CSSProperties}>
+                    {s}
+                  </li>
                 ))}
               </ol>
-
-              <p className={styles.result}>
-                <span>Result</span> {project.highlight}
+              <p className={styles.pathOut}>
+                <span className={styles.pathLabel}>Gives back</span>
+                {flow.out}
               </p>
-              {!!project.stack?.length && (
-                <p className={styles.stack}>
-                  <span>Built with</span> {project.stack.join(", ")}
-                </p>
-              )}
+            </div>
 
+            <div className={styles.detail}>
+              {project.image && (
+                <figure className={styles.shot}>
+                  <Image
+                    src={project.image}
+                    alt={project.image.endsWith("-architecture.svg") ? `Architecture diagram of ${project.title}` : `Screenshot of ${project.title}`}
+                    width={960}
+                    height={600}
+                    sizes="(min-width: 1024px) 560px, 100vw"
+                  />
+                </figure>
+              )}
+              {project.description && <p className={styles.description}>{project.description}</p>}
+              <dl className={styles.facts}>
+                <div>
+                  <dt>Result</dt>
+                  <dd className={styles.result}>{project.highlight}</dd>
+                </div>
+                {!!project.stack?.length && (
+                  <div>
+                    <dt>Built with</dt>
+                    <dd>{project.stack.join(", ")}</dd>
+                  </div>
+                )}
+              </dl>
               {(project.demoUrl || project.repoUrl) && (
                 <p className={styles.links}>
                   {project.demoUrl && (
@@ -124,19 +135,13 @@ function Row({ project, open, onToggle }: { project: Project; open: boolean; onT
 /**
  * Projects as an index of systems: each row reads as what the project takes in,
  * a wire with one bead per step, and what it gives back. Opening a row lights the
- * beads in order and shows the steps, the screen and the links.
+ * beads in order and draws the full path, in to out, beside the screen and the links.
  */
 export default function ProjectFlows() {
   const [openId, setOpenId] = useState<number | null>(firstOpen);
 
   return (
     <div className={styles.root}>
-      <p className={styles.legend} aria-hidden>
-        <span>Project</span>
-        <span>Takes in</span>
-        <span />
-        <span>Gives back</span>
-      </p>
       {groups.map((g) => (
         <section key={g.category} className={styles.group} aria-labelledby={`group-${slug(g.category)}`}>
           <h3 id={`group-${slug(g.category)}`} className={styles.groupTitle}>

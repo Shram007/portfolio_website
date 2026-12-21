@@ -80,7 +80,7 @@ test("projects open one at a time and show their steps", async ({ page }) => {
 
   const clinic = page.getByRole("button", { name: /^ClinicFlow/ });
   await expect(clinic).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByRole("region", { name: "ClinicFlow" })).toContainText("Speech to text");
+  await expect(page.getByRole("region", { name: "ClinicFlow" }).getByRole("list", { name: /step by step/ })).toContainText("Speech to text");
 
   const atlas = page.getByRole("button", { name: /^Travel Agent Atlas/ });
   await atlas.click();
