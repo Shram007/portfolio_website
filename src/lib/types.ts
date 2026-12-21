@@ -7,16 +7,27 @@ export interface Project {
   stack?: string[];
   repoUrl?: string;
   demoUrl?: string;
-  /** Picture shown in the open shelf window: a 960x600 screenshot or architecture diagram under /projects (diagrams come from scripts/architecture-diagrams.mjs). */
+  /** Picture shown when the project is open: a 960x600 screenshot or architecture diagram under /projects (diagrams come from scripts/architecture-diagrams.mjs). */
   image?: string;
-  /** Featured projects open first on the shelf. */
+  /** Featured projects lead their group. */
   featured?: boolean;
-  /** Kind of work; picks the shelf filter and the generated cover pattern. */
+  /** Kind of work; picks the group the project is listed under. */
   category: ProjectCategory;
   /** One-line headline result shown beside the description. */
   highlight: string;
-  /** Accent colour (hex) for the project's cover and highlights. */
+  /** Accent colour (hex) for the project's wire. */
   accent: string;
+  /** What the system takes in, what it gives back, and the steps in between, in order. Keep it to what the description says. */
+  flow: ProjectFlow;
+}
+
+export interface ProjectFlow {
+  /** Lower-case phrase, read after "takes in". */
+  in: string;
+  /** Lower-case phrase, read after "gives back". */
+  out: string;
+  /** Steps from input to output, in order. */
+  steps: string[];
 }
 
 export const PROJECT_CATEGORIES = ["Voice AI", "Agents", "Full-stack", "ML research"] as const;

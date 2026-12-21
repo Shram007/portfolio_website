@@ -5,6 +5,16 @@ export type { Project };
 const rawProjects: Omit<Project, "id">[] = [
   {
     title: "ClinicFlow",
+    flow: {
+      in: "a doctor's voice recording",
+      out: "a structured SOAP note, read back aloud",
+      steps: [
+        "Speech to text turns the recording into a transcript",
+        "An LLM writes the note as JSON across 6 clinical keys, falling back to the raw transcript",
+        "Text to speech reads the note back",
+        "An LLM-as-judge scores clinical accuracy on every release",
+      ],
+    },
     category: "Voice AI",
     highlight: "6 clinical keys, JSON-only output",
     accent: "#a78bfa",
@@ -17,6 +27,15 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Restaurant Voice Hub",
+    flow: {
+      in: "a customer ordering out loud",
+      out: "a finished order, with no staff on the line",
+      steps: [
+        "An ElevenLabs voice agent takes the order",
+        "A 5-tool orchestration layer handles the order end to end",
+        "Live Supabase inventory is synced into the agent as CSV, with no redeploy",
+      ],
+    },
     category: "Voice AI",
     highlight: "Menu updates in seconds, not hours",
     accent: "#fb923c",
@@ -28,6 +47,16 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Travel Agent Atlas",
+    flow: {
+      in: "a trip someone wants to take",
+      out: "destinations, hotels and flights to pick from",
+      steps: [
+        "One OpenAI-compatible proxy picks any of 4 LLMs and tracks cost per request",
+        "A ReAct loop decides the next step",
+        "A unified router dispatches each tool call",
+        "Exa neural search runs in parallel for destinations, hotels and flights",
+      ],
+    },
     category: "Agents",
     highlight: "4 LLMs, swappable at runtime",
     accent: "#fbbf24",
@@ -38,6 +67,16 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Office Hub",
+    flow: {
+      in: "every Claude Code session on the machine",
+      out: "one pixel-art office with a desk per project",
+      steps: [
+        "Claude Code hooks report each session's status",
+        "Server-Sent Events stream it to the dashboard",
+        "Each desk is recoloured live on a canvas",
+        "A push-to-talk front desk routes spoken requests to the right session",
+      ],
+    },
     category: "Agents",
     highlight: "Live status for every Claude Code session",
     accent: "#f472b6",
@@ -50,6 +89,18 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Voice Tutor: Whiteboard Interviewer",
+    flow: {
+      in: "your spoken answers and Python code",
+      out: "a mock interview, scored on 4 rubrics",
+      steps: [
+        "Push-to-talk audio streams over a WebSocket",
+        "faster-whisper transcribes it",
+        "Claude, or Ollama offline, plays the interviewer",
+        "Piper speaks each reply sentence by sentence",
+        "Your code runs against test cases in an isolated, time-limited process",
+        "A second model checks every hint before you hear it",
+      ],
+    },
     category: "Voice AI",
     highlight: "Scored on 4 rubrics, hints checked by a second model",
     accent: "#34d399",
@@ -62,6 +113,16 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Job Search Pipeline",
+    flow: {
+      in: "200+ company job boards",
+      out: "a ranked queue of roles to apply to",
+      steps: [
+        "Scan Greenhouse, Ashby, Lever and other ATS boards",
+        "Screen with deterministic filters locked by a golden regression baseline",
+        "Rank by skill fit in a local dashboard",
+        "Tailor the resume in one click with Claude Code",
+      ],
+    },
     category: "Agents",
     highlight: "200+ company job boards scanned",
     accent: "#60a5fa",
@@ -73,6 +134,16 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Watch Together",
+    flow: {
+      in: "one video and a few friends in different places",
+      out: "playback that starts together and stays together",
+      steps: [
+        "The server owns the timeline",
+        "NTP-style clock offsets line up each viewer",
+        "Playback starts at a scheduled moment",
+        "A drift controller with hysteresis keeps clients in step",
+      ],
+    },
     category: "Full-stack",
     highlight: "Two clients started playback 1 ms apart",
     accent: "#f87171",
@@ -84,6 +155,15 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Vital View: Your AI Copilot for Doctors",
+    flow: {
+      in: "a doctor's pile of patient data",
+      out: "a short spoken clinical briefing",
+      steps: [
+        "The doctor asks by voice",
+        "An AI agent reviews the medical data",
+        "It answers with a clinically aware briefing",
+      ],
+    },
     category: "Voice AI",
     highlight: "Voice-first clinical briefings",
     accent: "#fb7185",
@@ -94,6 +174,15 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "AI QA Engineer",
+    flow: {
+      in: "a web app that needs testing",
+      out: "failures logged in Sentry, with an explanation",
+      steps: [
+        "AI agents run tests in a real browser",
+        "Failures are logged to Sentry",
+        "Claude or GPT-4 analyses what went wrong",
+      ],
+    },
     category: "Agents",
     highlight: "Autonomous browser tests, failures logged to Sentry",
     accent: "#22d3ee",
@@ -105,6 +194,15 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Resume Generator",
+    flow: {
+      in: "a form about your experience",
+      out: "an ATS-friendly resume as a PDF",
+      steps: [
+        "A React form validates fields as you fill them",
+        "A live preview shows the resume",
+        "An Express server renders the PDF with html-pdf",
+      ],
+    },
     category: "Full-stack",
     highlight: "ATS-friendly output with live preview",
     accent: "#2dd4bf",
@@ -115,6 +213,15 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "E-Learning Course Management System",
+    flow: {
+      in: "courses, students and their work",
+      out: "grades worked out automatically for 100+ users",
+      steps: [
+        "A Python app manages courses and grading",
+        "MySQL Connector/Python talks to the database",
+        "MySQL stores courses, users and grades",
+      ],
+    },
     category: "Full-stack",
     highlight: "100+ users supported",
     accent: "#e879f9",
@@ -125,6 +232,15 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Redesigning Residual Connections",
+    flow: {
+      in: "CIFAR-10 images",
+      out: "a network that trains 20% faster",
+      steps: [
+        "Build ResNet, VGG-16 and AlexNet variants in PyTorch",
+        "Redesign the residual connections",
+        "Benchmark gradient stability and training time",
+      ],
+    },
     category: "ML research",
     highlight: "20% faster training",
     accent: "#818cf8",
@@ -134,6 +250,14 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Traffic Sign Detection",
+    flow: {
+      in: "a picture of a road sign",
+      out: "the sign's name, right 95% of the time",
+      steps: [
+        "A CNN classifies the sign",
+        "A desktop GUI shows the result in real time on CPU",
+      ],
+    },
     category: "ML research",
     highlight: "95% accuracy on 5,000+ signs",
     accent: "#ef4444",
@@ -143,6 +267,14 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Movie Recommendation System",
+    flow: {
+      in: "what people watched, and when",
+      out: "recommendations that are 18% more precise",
+      steps: [
+        "Matrix factorization learns tastes",
+        "Temporal awareness accounts for when each title was watched",
+      ],
+    },
     category: "ML research",
     highlight: "+18% recommendation precision",
     accent: "#c4b5fd",
