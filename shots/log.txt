@@ -1,2 +1,64 @@
-demo watch-together light outside requests: []
-console errors: 0 []
+FAILED i1-phone: locator.tap: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#projects').getByRole('button', { name: /Voice Tutor/ }).first()
+    - locator resolved to <button type="button" aria-haspopup="dialog">…</button>
+  - attempting tap action
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - performing tap action
+
+FAILED i1-dark: page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+FAILED i1-light: page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+FAILED i2-light: page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+FAILED i3-light: page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+FAILED i3-dark: page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+FAILED i2-dark: page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+FAILED i2-phone: page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+FAILED i3-phone: page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+console: 3 [
+  'i3-dark: A network error occurred.',
+  'i3-light: A network error occurred.',
+  'i3-phone: A network error occurred.'
+]
