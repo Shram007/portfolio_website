@@ -1,0 +1,54 @@
+# Temporary, lives only on this branch: review screenshots and page speed for the Projects type index.
+name: Review screenshots
+on:
+  push:
+    branches: [tmp/projects-type-index-shots]
+permissions:
+  contents: write
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: before }
+      - uses: actions/checkout@v4
+        with: { ref: feat/projects-type-index, path: after }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build both
+        run: |
+          (cd before && npm ci && npm run build) > before.log 2>&1 & a=$!
+          (cd after && npm ci && npm run build) > after.log 2>&1 & b=$!
+          wait $a || { tail -40 before.log; exit 1; }
+          wait $b || { tail -40 after.log; exit 1; }
+          (cd before && npx next start -p 3200 &) ; (cd after && npx next start -p 3201 &)
+          npx -y wait-on@8 http://localhost:3200 http://localhost:3201
+      - name: Screenshots
+        run: |
+          rm -rf shots && mkdir -p shots
+          cp .github/tmp/screens.mjs after/screens.tmp.mjs
+          (cd after && node screens.tmp.mjs ../shots) 2>&1 | tee shots/log.txt
+      - name: End-to-end tests
+        if: always()
+        run: (cd after && npx playwright test --reporter=line) > shots/e2e.txt 2>&1 || true
+      - name: Page speed
+        if: always() && hashFiles('.github/tmp/speed') != ''
+        run: |
+          for i in 1 2 3; do for p in 3200 3201; do
+            npx -y lighthouse@12 http://localhost:$p/ --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=lh-$p-$i.json
+          done; done
+          node -e '
+            const fs=require("fs");const med=a=>a.sort((x,y)=>x-y)[1];
+            for(const p of [3200,3201]){const r=[1,2,3].map(i=>JSON.parse(fs.readFileSync(`lh-${p}-${i}.json`)));
+            const o={side:p==3200?"before":"after"};
+            for(const c of ["performance","accessibility","best-practices","seo"])o[c]=med(r.map(x=>x.categories[c].score));
+            for(const a of ["first-contentful-paint","largest-contentful-paint","total-blocking-time","cumulative-layout-shift","speed-index","total-byte-weight","dom-size"])o[a]=med(r.map(x=>x.audits[a]?.numericValue));
+            o.failed=Object.values(r[0].audits).filter(a=>a.score===0&&r[0].categories.accessibility.auditRefs.some(f=>f.id===a.id)).map(a=>a.id+": "+(a.details?.items||[]).map(i=>i.node?.snippet).join(" | "));
+            console.log(JSON.stringify(o,null,1))}' | tee shots/speed.txt
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shots && git commit -q -m "review screenshots" && git push -q
