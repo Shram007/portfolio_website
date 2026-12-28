@@ -64,10 +64,11 @@ jobs.push(["after", "reduced-motion", { reduce: true, at: block, act: async (p) 
   console.log("reduced motion: projects animations running =", n);
 } }]);
 
+jobs.length = 0;
 await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift()); ) await visit(...j); }));
 // the demos themselves, at the size the project pictures use
-for (const demo of ["office-hub", "voice-tutor", "job-search", "watch-together"]) {
-  for (const scheme of ["light", "dark"]) {
+for (const demo of ["watch-together"]) {
+  for (const scheme of ["light"]) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 0.75, colorScheme: scheme });
     const p = await ctx.newPage(); const outside = new Set();
     p.on("console", (m) => ["error", "warning"].includes(m.type()) && console.log("demo", demo, m.type(), m.text().slice(0, 160)));
@@ -78,7 +79,7 @@ for (const demo of ["office-hub", "voice-tutor", "job-search", "watch-together"]
       await p.locator("#name").fill("Visitor"); await p.getByRole("button", { name: "Join room" }).click(); await p.waitForTimeout(3000);
       if (scheme === "light") {
         await p.getByRole("button", { name: "Open library" }).click(); await p.waitForTimeout(800);
-        const row = p.locator("#library").getByText("Marmalade Skies").first();
+        const row = p.locator("#fileList .file").first().getByRole("button", { name: "Play" });
         await row.click().catch((e) => console.log("pick:", e.message.slice(0, 200)));
         await p.waitForTimeout(800);
         if (await p.locator("#library[open]").count()) { console.log(await p.locator("#library").innerHTML().then((h) => h.slice(-2500))); await p.keyboard.press("Escape"); }
@@ -96,19 +97,6 @@ for (const demo of ["office-hub", "voice-tutor", "job-search", "watch-together"]
     console.log("demo", demo, scheme, "outside requests:", [...outside]);
     await ctx.close();
   }
-}
-// how smoothly it runs: frames during one fall, and a film of three presses
-{
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: "dark", recordVideo: { dir: `${out}/video`, size: { width: 1280, height: 800 } } });
-  const p = await ctx.newPage();
-  await p.goto("http://localhost:3201/"); await p.waitForLoadState("networkidle"); await p.waitForTimeout(500);
-  await p.locator("a[href='#projects']").first().click(); await p.waitForTimeout(3200);
-  for (const n of ["Watch Together", "ClinicFlow", "Travel Agent Atlas"]) {
-    const frames = p.evaluate(() => new Promise((r) => { let n = 0, worst = 0, last = performance.now(); const end = last + 1500; const f = (t) => { n++; worst = Math.max(worst, t - last); last = t; t < end ? requestAnimationFrame(f) : r({ n, worst: Math.round(worst) }); }; requestAnimationFrame(f); }));
-    await p.locator("#projects").getByRole("button", { name: n, exact: true }).click();
-    console.log("fall", n, JSON.stringify(await frames)); await p.waitForTimeout(1200);
-  }
-  await ctx.close();
 }
 console.log("console errors:", errors.length, [...new Set(errors)].slice(0, 5));
 await browser.close();
