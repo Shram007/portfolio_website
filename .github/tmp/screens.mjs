@@ -75,7 +75,15 @@ for (const demo of ["office-hub", "voice-tutor", "job-search", "watch-together"]
     p.on("response", (r) => r.status() >= 400 && console.log("demo", demo, r.status(), r.url()));
     await p.goto(`http://localhost:3201/demos/${demo}/index.html`); await p.waitForTimeout(1500);
     if (demo === "watch-together") {
-      await p.locator("#name").fill("Visitor"); await p.getByRole("button", { name: "Join room" }).click(); await p.waitForTimeout(5000);
+      await p.locator("#name").fill("Visitor"); await p.getByRole("button", { name: "Join room" }).click(); await p.waitForTimeout(3000);
+      if (scheme === "light") {
+        await p.getByRole("button", { name: "Open library" }).click(); await p.waitForTimeout(800);
+        const row = p.locator("#library").getByText("Marmalade Skies").first();
+        await row.click().catch((e) => console.log("pick:", e.message.slice(0, 200)));
+        await p.waitForTimeout(800);
+        if (await p.locator("#library[open]").count()) { console.log(await p.locator("#library").innerHTML().then((h) => h.slice(-2500))); await p.keyboard.press("Escape"); }
+        await p.waitForTimeout(3500);
+      }
     }
     const hide = p.getByRole("button", { name: "Hide", exact: true }).first();
     if (["office-hub", "voice-tutor"].includes(demo) && (await hide.isVisible())) await hide.click();
