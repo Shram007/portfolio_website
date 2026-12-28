@@ -17,7 +17,12 @@ export default function ProjectsSection() {
       <Section ariaLabelledby="projects-title" className={cn(displayFont.variable, "max-w-7xl")}>
         <SectionHeader
           title="Projects"
-          subtitle="Filled names run on this site. Outlined names don’t."
+          subtitle={
+            <>
+              <span className="inline-block">Filled names run on this site.</span>{" "}
+              <span className="inline-block">Outlined names don’t.</span>
+            </>
+          }
           titleId="projects-title"
         />
         <ProjectIndex measures={measures} />

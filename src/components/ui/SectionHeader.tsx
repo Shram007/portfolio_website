@@ -3,7 +3,7 @@ import React from 'react';
 
 interface SectionHeaderProps {
   title: string;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   className?: string;
   titleId?: string;
 }
@@ -15,7 +15,7 @@ export default function SectionHeader({ title, subtitle, className, titleId }: S
         {title}
       </h2>
       {subtitle && (
-        <p className="text-base md:text-lg text-balance text-muted-foreground">
+        <p className="text-base md:text-lg text-muted-foreground">
           {subtitle}
         </p>
       )}
