@@ -1,0 +1,4 @@
+6s film1 i1 hover
+13s film1 i1 open
+22s film1 dialogs left open: 0
+22s film1 console: 0 []

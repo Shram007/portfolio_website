@@ -1,0 +1,4 @@
+26s film2 i2 hover
+34s film2 i2 open
+44s film2 dialogs left open: 0
+44s film2 console: 0 []

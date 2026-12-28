@@ -1,0 +1,10 @@
+5s phone i1-phone rest
+6s phone i1-phone open1
+7s phone i1-phone open
+28s phone i2-phone rest
+30s phone i2-phone open1
+32s phone i2-phone open
+42s phone i3-phone rest
+44s phone i3-phone open1
+45s phone i3-phone open
+45s phone console: 0 []

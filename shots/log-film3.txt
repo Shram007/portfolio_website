@@ -1,0 +1,4 @@
+31s film3 i3 hover
+37s film3 i3 open
+47s film3 dialogs left open: 0
+47s film3 console: 0 []
