@@ -5,9 +5,26 @@ demo voice-tutor light outside requests: []
 demo voice-tutor dark outside requests: []
 demo job-search light outside requests: []
 demo job-search dark outside requests: []
+se" class="ghost" type="button" aria-label="Close library"><svg class="i"><use href="#i-x"></use></svg></button>
+  </div>
+  <div class="lib-body">
+    <div id="dropZone">
+      <button id="uploadBtn" class="primary" type="button"><svg class="i"><use href="#i-upload"></use></svg>Upload a movie</button>
+      <p>or drop a file here. Any format: it's converted for every browser if needed.</p>
+      <input id="uploadInput" type="file" accept="video/*,.mkv,.avi,.ts,.m2ts,.mts,.wmv,.flv,.mpg,.mpeg" hidden="">
+    </div>
+    <div id="jobsList"></div>
+    <section id="queueBox" hidden="">
+      <h3>Up next</h3>
+      <ol id="queueList"></ol>
+    </section>
+    <ul id="fileList"><li class="file"><div class="title">Marmalade Skies</div><div class="actions"><button class="primary" type="button">Play</button><button class="ghost del" type="button">Delete</button></div><div class="meta">Marmalade.Skies.mp4 · h264 / aac · 1 min · 987 KB</div><div class="more"><button class="ghost" type="button">+ Up next</button><button class="ghost" type="button">+ Subtitles</button><button class="ghost" type="button">Make adaptive</button></div></li><li class="file"><div class="title">The Quiet Greenhouse</div><div class="actions"><button class="primary" type="button">Play</button><button class="ghost del" type="button">Delete</button></div><div class="meta">The.Quiet.Greenhouse.mp4 · h264 / aac · 1 min · 2 MB</div><div class="more"><button class="ghost" type="button">+ Up next</button><button class="ghost" type="button">+ Subtitles</button><button class="ghost" type="button">Make adaptive</button></div></li><li class="file"><div class="title">Orbit of Small Things</div><div class="actions"><button class="primary" type="button">Play</button><button class="ghost del" type="button">Delete</button></div><div class="meta">Orbit.of.Small.Things.mp4 · h264 / aac · 1 min · 1 MB</div><div class="more"><button class="ghost" type="button">+ Up next</button><button class="ghost" type="button">+ Subtitles</button><button class="ghost" type="button">Make adaptive</button></div></li><li class="file"><div class="title">Tidepool Letters<span class="badge warn">Needs converting</span></div><div class="actions"><button type="button">Convert</button><button class="ghost del" type="button">Delete</button></div><div class="meta">Tidepool.Letters.mov · hevc / aac · 1 min · 863 KB</div></li></ul>
+  </div>
+  <div class="lib-foot" id="storage">4 movies · 5 MB used · 512.00 GB free · converts on the CPU</div>
+
 demo watch-together light outside requests: []
 demo watch-together dark outside requests: []
-fall Watch Together {"n":80,"worst":50}
-fall ClinicFlow {"n":81,"worst":33}
-fall Travel Agent Atlas {"n":79,"worst":33}
+fall Watch Together {"n":82,"worst":33}
+fall ClinicFlow {"n":84,"worst":33}
+fall Travel Agent Atlas {"n":81,"worst":50}
 console errors: 0 []
