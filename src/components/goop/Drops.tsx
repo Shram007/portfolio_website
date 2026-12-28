@@ -8,7 +8,7 @@ import { indexedProjects as items, nameOf } from "@/lib/projectIndex";
 import styles from "./goop.module.css";
 
 const LABEL = 48;
-const EDGE = 20;
+const EDGE = 34;
 
 interface Spot {
   x: number;
