@@ -205,6 +205,9 @@
 /* ---------- idea 2: a drop for each project ---------- */
 .drops {
   position: relative;
+  /* from one edge of the screen to the other */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
 }
 .drops canvas {
   position: absolute;
@@ -235,9 +238,10 @@
 }
 .word canvas {
   position: absolute;
-  inset: -4rem 0 -9rem;
+  inset: -60vh 0 -9rem;
+  z-index: 1;
   width: 100%;
-  height: calc(100% + 13rem);
+  height: calc(100% + 60vh + 9rem);
   pointer-events: none;
 }
 .word button {

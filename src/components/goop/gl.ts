@@ -116,6 +116,9 @@ export function createPainter(canvas: HTMLCanvasElement, fragment: string): Pain
   };
 }
 
+/** True while a project covers the whole screen, so nothing behind it needs drawing. */
+export const covered = () => document.documentElement.hasAttribute("data-goop-open");
+
 /** Calls `frame` every animation frame with seconds since the last one. Returns a stop function. */
 export function loop(frame: (dt: number, now: number) => void) {
   let last = performance.now();

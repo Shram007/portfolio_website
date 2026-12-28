@@ -101,6 +101,7 @@ function Stage({ opened, onClose }: { opened: Opened; onClose: () => void }) {
             shown = list.length;
             setPhase("open");
           }
+          page.toggleAttribute("data-goop-open", !closing.current && (list.length > 1 || top.pour === 1));
           if (top.pour === 1 && list.length > 1) {
             list.splice(0, list.length - 1);
             shown = 1;
@@ -142,6 +143,7 @@ function Stage({ opened, onClose }: { opened: Opened; onClose: () => void }) {
       painter?.dispose();
       page.style.overflow = "";
       page.style.paddingRight = "";
+      page.removeAttribute("data-goop-open");
       box.removeEventListener("pointermove", move);
       box.removeEventListener("pointerleave", leave);
     };

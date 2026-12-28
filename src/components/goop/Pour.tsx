@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import GoopStage, { type Opened } from "@/components/goop/GoopStage";
-import { createPainter, linear, loop, prefersStill } from "@/components/goop/gl";
+import { covered, createPainter, linear, loop, prefersStill } from "@/components/goop/gl";
 import { POUR } from "@/components/goop/shaders";
 import { indexedProjects as items, nameOf } from "@/lib/projectIndex";
 import styles from "./goop.module.css";
@@ -23,7 +23,7 @@ export default function Pour() {
     const stop = loop((dt, now) => {
       const want = aim.current;
       if (want && (!shown || pour < 0.01)) [shown, color] = [want, linear(items[want.index].accent)];
-      if (!shown) return;
+      if (!shown || covered()) return;
       if (want) {
         // a new colour bleeds into what is already hanging
         const to = linear(items[want.index].accent);

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import GoopStage, { type Opened } from "@/components/goop/GoopStage";
-import { createPainter, linear, loop, prefersStill } from "@/components/goop/gl";
+import { covered, createPainter, linear, loop, prefersStill } from "@/components/goop/gl";
 import { DROPS } from "@/components/goop/shaders";
 import { indexedProjects as items, nameOf } from "@/lib/projectIndex";
 import styles from "./goop.module.css";
@@ -83,7 +83,7 @@ export default function Drops() {
     observer.observe(canvas.current!);
 
     const stop = loop((dt, now) => {
-      if (!visible) return;
+      if (!visible || covered()) return;
       seen += dt;
       plan.current.forEach((spot, i) => {
         const s = state[i];
@@ -108,7 +108,7 @@ export default function Drops() {
       painter.pace(dt * 1000);
       painter.resize();
       painter.clear();
-      painter.paint({ uTime: now % 1000, uDrop: drops, uMove: moves, uColors: colors, uLedge: 14 });
+      painter.paint({ uTime: now % 1000, uDrop: drops, uMove: moves, uColors: colors, uLedge: 21, uReach: plan.current[0].cell * 1.8 });
     });
     return () => {
       stop();

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import GoopStage, { type Opened } from "@/components/goop/GoopStage";
-import { createPainter, linear, loop, prefersStill } from "@/components/goop/gl";
+import { covered, createPainter, linear, loop, prefersStill } from "@/components/goop/gl";
 import { WORD } from "@/components/goop/shaders";
 import { makeWord, type Word } from "@/components/goop/word";
 import { indexedProjects as items, nameOf } from "@/lib/projectIndex";
@@ -34,14 +34,16 @@ export default function Words() {
     let ready = false;
     let visible = false;
     const cache = new Map<string, Word>();
-    document.fonts.load(`850 80px ${family}`).finally(() => (ready = true));
+    const start = () => (ready = true);
+    document.fonts.load(`850 80px ${family.split(",")[0]}`).then(start, start);
     const observer = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { rootMargin: "0px 0px -20% 0px" });
     observer.observe(view);
 
     const stop = loop((dt, now) => {
-      if (!ready || !visible) return;
+      if (!ready || !visible || covered()) return;
       const [w, h] = painter.resize();
-      const boxH = h - 13 * 16;
+      const above = 0.6 * window.innerHeight; // room to fall from
+      const boxH = h - above - 9 * 16;
       const next = wanted.current;
       const key = `${next}/${w}/${boxH}`;
       if (madeFor !== key) {
@@ -60,7 +62,7 @@ export default function Words() {
       } else if (melt > 0) melt = Math.max(0, melt - dt / 0.3); // changed their mind on the way
       else if (drop > 0) drop = Math.max(0, drop - dt / 0.62);
       if (!word) return;
-      const runs = word.runs.map((v, i) => (i % 4 === 1 ? v + 64 : v)); // the canvas starts above the box
+      const runs = word.runs.map((v, i) => (i % 4 === 1 ? v + above : v));
       painter.pace(dt * 1000);
       painter.clear();
       const fall = drop * drop * (3 - 2 * drop);
@@ -68,7 +70,7 @@ export default function Words() {
         uTime: still ? 3 : now % 1000,
         uColor: color,
         uWord: 0,
-        uBox: [0, 64, word.width, word.height],
+        uBox: [0, above, word.width, word.height],
         uRun: runs,
         uMelt: melt,
         uDrop: fall,

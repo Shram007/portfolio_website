@@ -84,9 +84,9 @@ vec2 field(vec2 p){ // x: the coat, y: the thick fringe over it
   float H=uRes.y;
   float e=mix(-160.,H*1.0+420.,uPour);
   float len=(120.+300.*sin(3.14159*min(uPour,1.)))*smoothstep(0.,.12,uPour);
-  float a=curtain(p,e,len+80.,104.,uSeed,0.);
+  float a=uPour>=1.?400.:p.y<e-260.?e-p.y-60.:p.y>e+len*1.1+260.?-400.:curtain(p,e,len+80.,104.,uSeed,0.);
   float s=smoothstep(.12,1.,uPour);
-  float b=curtain(p,mix(-190.,34.,s),(H*.36)*s,118.,uSeed+31.,1.);
+  float b=p.y>90.+H*.5*s?-400.:curtain(p,mix(-190.,34.,s),(H*.36)*s,118.,uSeed+31.,1.);
   if(uDrain>0.){ // the top of the coat runs down off the screen
     float d=mix(-200.,H+260.,uDrain);
     float n=noise(vec2(p.x*.008+uSeed,1.)); float top=p.y-(d-(90.+150.*uDrain)*n);
@@ -100,8 +100,7 @@ float relief(vec2 p){ // slow folds running down the coat
   float a=noise(vec2(x+wob,y)), b=noise(vec2(x*2.3-wob*.8+7.,y*1.6+3.));
   return a*58.+b*17.;
 }
-float height(vec2 p){
-  vec2 f=field(p);
+float surface(vec2 p,vec2 f){
   float a=dome(f.x,34.)+relief(p)*smoothstep(0.,60.,f.x)*mix(1.3,uCalm,smoothstep(.8,1.,uPour));
   float b=dome(f.y,30.);
   vec2 m=p-uPoint.xy; float r2=dot(m,m);
@@ -109,6 +108,7 @@ float height(vec2 p){
   if(uPic.z>0.){ vec2 q=abs(p-uPic.xy-uPic.zw*.5)-uPic.zw*.5; float d=length(max(q,0.))+min(max(q.x,q.y),0.)-9.; a+=20.*exp(-d*d/150.); }
   return max(a,0.)+b;
 }
+float height(vec2 p){ return surface(p,field(p)); }
 void main(){
   vec2 p=vec2(gl_FragCoord.x,uRes.y*uScale-gl_FragCoord.y)/uScale;
   vec2 f=field(p);
@@ -118,10 +118,10 @@ void main(){
   vec2 s=field(p-vec2(10.,26.));
   float sh=smoothstep(-26.,22.,max(s.x,s.y))*.34*(1.-any);
   if(any<.002){ frag=vec4(0,0,0,sh); return; }
-  float e=1.2; float h=height(p);
-  vec3 n=normalize(vec3(-(height(p+vec2(e,0))-height(p-vec2(e,0))),(height(p+vec2(0,e))-height(p-vec2(0,e))),2.*e));
+  float e=1., h=surface(p,f);
+  vec3 n=normalize(vec3(h-height(p+vec2(e,0)),height(p+vec2(0,e))-h,e));
   float depth=clamp(max(f.x,f.y)/40.,0.,1.);
-  vec3 c=goop(uColor,n,depth,1.);
+  vec3 c=goop(uColor,n,depth,mix(smoothstep(0.,3.5,f.x),smoothstep(0.,3.5,f.y),covB));
   // the fringe throws its shadow on the coat
   float under=smoothstep(-34.,26.,s.y)*(1.-covB);
   c*=mix(vec3(1),uColor*.35+.35,under*.75);
@@ -133,22 +133,28 @@ export const DROPS = CORE + /* glsl */ `#define N 14
 uniform vec4 uDrop[N];  // x, y of the ledge, length, bead radius
 uniform vec2 uMove[N];  // sideways swing, swell
 uniform vec3 uColors[N];
+uniform float uReach;   // how far along the ledge a drop's colour goes, px
 uniform float uLedge;   // thickness of the ledge
 
 float field(vec2 p,out vec3 col){
-  float f=-1e3, W=0.; col=vec3(0);
+  float S=-1e3, D=-1e3, W=0.; col=vec3(0);
   for(int i=0;i<N;i++){
-    vec4 d=uDrop[i]; if(p.y<d.y-90.||p.y>d.y+d.z+160.) continue;
-    float t=clamp((p.y-d.y)/d.z,0.,1.), x=d.x+uMove[i].x*t*t;
-    float r=d.w*.30*(1.+uMove[i].y*.4);
-    float s=strand(p,x,d.y-10.,d.y+d.z,r,d.w*(1.+uMove[i].y));
-    float ledge=min(d.y+uLedge+7.*sin(p.x*.02+d.y)-p.y,p.y-d.y+60.);
-    float dx=abs(p.x-d.x);
-    float w=exp(-dx*dx/3200.)*step(d.y-90.,p.y)+exp(clamp(s,-60.,30.)*.22); 
+    vec4 d=uDrop[i]; float dx=p.x-d.x;
+    if(p.y<d.y-34.||p.y>d.y+d.z+110.||abs(dx)>uReach) continue;
+    float w=exp(-dx*dx/(uReach*uReach*.16));
+    // the ledge it hangs from: the top one runs off the page, the others are bars of goop
+    float ledge=uLedge+5.*sin(p.x*.021+d.y)+4.*sin(p.x*.043)-(p.y-d.y);
+    if(d.y>1.){ float q=p.y-d.y-7.; ledge=ball(vec2(max(abs(p.x-uRes.x*.5)-uRes.x*.5+26.,0.),q),13.+3.*sin(p.x*.021+d.y)); }
+    float s=-1e3;
+    if(abs(dx)<d.w*2.+60.){
+      float t=clamp((p.y-d.y)/d.z,0.,1.);
+      s=strand(p,d.x+uMove[i].x*t*t,d.y-4.,d.y+d.z,d.w*.30*(1.+uMove[i].y*.4),d.w*(1.+uMove[i].y));
+    }
+    w+=exp(clamp(s,-60.,30.)*.22)*step(-900.,s);
     col+=uColors[i]*w; W+=w;
-    f=smax(f,smax(s,ledge-max(dx-300.,0.),26.),24.);
+    S=smax(S,s,24.); D=max(D,ledge);
   }
-  col/=max(W,1e-5); return f;
+  col/=max(W,1e-5); return smax(S,D,30.);
 }
 float height(vec2 p){ vec3 c; return dome(field(p,c),34.); }
 void main(){
@@ -156,9 +162,9 @@ void main(){
   float f=field(p,col), cov=smoothstep(-.6,.6,f);
   float sh=smoothstep(-22.,20.,field(p-vec2(9.,24.),cc))*.26*(1.-cov);
   if(cov<.002){ frag=vec4(0,0,0,sh); return; }
-  float e=1.2;
-  vec3 n=normalize(vec3(-(height(p+vec2(e,0))-height(p-vec2(e,0))),(height(p+vec2(0,e))-height(p-vec2(0,e))),2.*e));
-  vec3 c=goop(col,n,clamp(f/30.,0.,1.),1.);
+  float e=1., h=dome(f,34.);
+  vec3 n=normalize(vec3(h-height(p+vec2(e,0)),height(p+vec2(0,e))-h,e));
+  vec3 c=goop(col,n,clamp(f/30.,0.,1.),smoothstep(0.,3.5,f));
   frag=vec4(srgb(c)*cov,cov+sh);
 }
 `;
@@ -174,7 +180,7 @@ uniform float uR;         // how round the letters are
 vec2 back(vec2 p,out float k){ // where this bit of goop was before it ran
   float n=noise(vec2(p.x*.012,3.)), m=uMelt*uMelt*(500.+900.*n)+uMelt*90.*n;
   float late=max(uMelt-.35,0.)*1.5; float top=uBox.y+late*late*(700.+700.*n);
-  float d=uDrop*uDrop*(300.+500.*n); top-=uDrop*(uBox.y+uBox.w+260.)-d*.0; 
+  float d=uDrop*uDrop*(300.+500.*n); top-=uDrop*(uBox.y+uBox.w+d+260.); 
   float tall=uBox.w+m+d; k=tall/uBox.w;
   return vec2(p.x+sin(p.y*.012+n*6.)*6.*min(uMelt*3.,1.),uBox.y+(p.y-top)/k);
 }
@@ -186,19 +192,20 @@ float field(vec2 p){
   for(int i=0;i<N;i++){
     vec4 s=uRun[i]; if(s.w<=0.||abs(p.x-s.x)>90.) continue;
     float l=s.z*(1.+.10*sin(uTime*(.5+.3*hash(float(i)))+float(i)));
-    f=smax(f,strand(vec2(p.x,q.y),s.x,s.y-s.w*2.6,s.y+l,s.w,s.w*1.55),s.w*1.9);
+    f=smax(f,strand(vec2(p.x,q.y),s.x,s.y-s.w*1.6,s.y+l,s.w,s.w*1.55),s.w*1.9);
   }
   return f;
 }
 float height(vec2 p){ return dome(field(p),uR)+noise(p*.02+vec2(0.,-uTime*.2))*3.; }
 void main(){
   vec2 p=vec2(gl_FragCoord.x,uRes.y*uScale-gl_FragCoord.y)/uScale;
+  if(uDrop==0.&&p.y<uBox.y-30.){ frag=vec4(0); return; }
   float f=field(p), cov=smoothstep(-.6,.6,f);
   float sh=smoothstep(-20.,20.,field(p-vec2(9.,22.)))*.3*(1.-cov);
   if(cov<.002){ frag=vec4(0,0,0,sh); return; }
-  float e=1.2;
-  vec3 n=normalize(vec3(-(height(p+vec2(e,0))-height(p-vec2(e,0))),(height(p+vec2(0,e))-height(p-vec2(0,e))),2.*e));
-  vec3 c=goop(uColor,n,clamp(f/uR,0.,1.),1.);
+  float e=1., h=height(p);
+  vec3 n=normalize(vec3(h-height(p+vec2(e,0)),height(p+vec2(0,e))-h,e));
+  vec3 c=goop(uColor,n,clamp(f/uR,0.,1.),smoothstep(0.,3.5,f));
   frag=vec4(srgb(c)*cov,cov+sh);
 }
 `;
