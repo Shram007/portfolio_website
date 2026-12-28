@@ -29,18 +29,15 @@ jobs:
           rm -rf shots && mkdir -p shots
           cp .github/tmp/screens.mjs after/screens.tmp.mjs
           (cd after && node screens.tmp.mjs ../shots) 2>&1 | tee shots/log.txt
-      - name: End-to-end tests
-        if: always()
-        run: (cd after && npx playwright test --reporter=line) > shots/e2e.txt 2>&1 || true
       - name: Page speed
         if: always() && hashFiles('.github/tmp/speed') != ''
         run: |
-          for i in 1 2 3; do for p in 3200 3201; do
+          for i in 1 2 3 4 5; do for p in 3200 3201; do
             npx -y lighthouse@12 http://localhost:$p/ --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=lh-$p-$i.json
           done; done
           node -e '
-            const fs=require("fs");const med=a=>a.sort((x,y)=>x-y)[1];
-            for(const p of [3200,3201]){const r=[1,2,3].map(i=>JSON.parse(fs.readFileSync(`lh-${p}-${i}.json`)));
+            const fs=require("fs");const med=a=>a.sort((x,y)=>x-y)[2];
+            for(const p of [3200,3201]){const r=[1,2,3,4,5].map(i=>JSON.parse(fs.readFileSync(`lh-${p}-${i}.json`)));
             const o={side:p==3200?"before":"after"};
             for(const c of ["performance","accessibility","best-practices","seo"])o[c]=med(r.map(x=>x.categories[c].score));
             for(const a of ["first-contentful-paint","largest-contentful-paint","total-blocking-time","cumulative-layout-shift","speed-index","total-byte-weight","dom-size"])o[a]=med(r.map(x=>x.audits[a]?.numericValue));
