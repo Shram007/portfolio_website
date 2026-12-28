@@ -6,7 +6,7 @@ const errors = [];
 const began = Date.now();
 const log = (...a) => console.log(((Date.now() - began) / 1000).toFixed(0) + "s", part, ...a);
 
-async function scene(name, { idea, width = 1120, height = 630, dark = false, touch = false, film = false, act }) {
+async function scene(name, { idea, width = 1280, height = 800, dark = false, touch = false, film = false, act }) {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? "dark" : "light", hasTouch: touch });
   const page = await ctx.newPage();
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && errors.push(`${name}: ${m.text().slice(0, 400)}`));
