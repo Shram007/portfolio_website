@@ -234,7 +234,7 @@
 /* ---------- idea 3: the name is made of it ---------- */
 .word {
   position: relative;
-  height: clamp(20rem, 50vh, 30rem);
+  height: clamp(17rem, 44vh, 28rem);
 }
 .word canvas {
   position: absolute;
@@ -252,6 +252,7 @@
 }
 .picks {
   position: relative;
+  margin-top: 6rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -271,20 +272,20 @@
 
 /* ---------- switcher for the preview ---------- */
 .switch {
-  position: fixed;
-  left: 50%;
-  bottom: 1rem;
-  z-index: 40;
   display: flex;
   gap: 0.25rem;
+  width: max-content;
+  margin: 1.25rem auto -2.5rem;
   padding: 0.25rem;
-  transform: translateX(-50%);
   border-radius: 2rem;
   background: #0b0a10;
   color: #fff;
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
+}
+:global(.dark) .switch {
+  background: #26242e;
 }
 .switch a {
   display: inline-flex;

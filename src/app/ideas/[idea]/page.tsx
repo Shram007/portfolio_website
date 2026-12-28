@@ -29,6 +29,13 @@ export default async function Idea({ params }: { params: Promise<{ idea: string 
   const View = idea.view;
   return (
     <main id="main" className={`${displayFont.variable} relative pt-16`}>
+      <nav aria-label="Ideas" className={styles.switch}>
+        {ideas.map(({ name }, i) => (
+          <Link key={name} href={`/ideas/${i + 1}`} aria-current={i === at ? "page" : undefined}>
+            {i + 1}. {name}
+          </Link>
+        ))}
+      </nav>
       <section id="projects" className="overflow-x-clip">
         <Section ariaLabelledby="projects-title" className="max-w-7xl">
           <SectionHeader title="Projects" titleId="projects-title" />
@@ -38,13 +45,6 @@ export default async function Idea({ params }: { params: Promise<{ idea: string 
       <section id="experience" className="scroll-mt-16">
         <WorkExperience experiences={experiences} />
       </section>
-      <nav aria-label="Ideas" className={styles.switch}>
-        {ideas.map(({ name }, i) => (
-          <Link key={name} href={`/ideas/${i + 1}`} aria-current={i === at ? "page" : undefined}>
-            {i + 1}. {name}
-          </Link>
-        ))}
-      </nav>
     </main>
   );
 }

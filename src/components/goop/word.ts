@@ -122,7 +122,7 @@ export function makeWord(name: string, width: number, height: number, family: st
       const foot = end - x;
       if (foot > size * 0.06 && random() > (last ? 0.12 : 0.55)) {
         const r = Math.min(foot * 0.2, size * 0.055) * (0.7 + random() * 0.5);
-        const length = last ? size * (0.12 + 0.75 * random() ** 1.8) : size * (0.06 + 0.12 * random());
+        const length = last ? Math.min(size * (0.12 + 0.75 * random() ** 1.8), height - base + 60) : size * (0.06 + 0.12 * random());
         runs.set([x + foot * (0.28 + 0.44 * random()), base, length, r], count++ * 4);
       }
       x = end;

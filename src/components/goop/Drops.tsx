@@ -8,6 +8,7 @@ import { indexedProjects as items, nameOf } from "@/lib/projectIndex";
 import styles from "./goop.module.css";
 
 const LABEL = 48;
+const EDGE = 20;
 
 interface Spot {
   x: number;
@@ -29,7 +30,7 @@ function layout(width: number): { spots: Spot[]; height: number } {
     const inRow = Math.min(perRow, items.length - row * perRow);
     const column = i % perRow;
     return {
-      x: ((column + 0.5) * width) / inRow,
+      x: EDGE + ((column + 0.5) * (width - 2 * EDGE)) / inRow,
       y: row * ledge,
       length: lengths[column % lengths.length] + ((i * 37) % 34),
       bead: Math.min(38, cell * 0.3) * (0.86 + ((i * 7) % 5) * 0.06),

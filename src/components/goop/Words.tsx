@@ -28,7 +28,7 @@ export default function Words() {
     let word: Word | null = null;
     let shown = -1;
     let melt = 0;
-    let drop = 1;
+    let drop = 0.8;
     let color = [0, 0, 0];
     let madeFor = "";
     let ready = false;
@@ -57,7 +57,7 @@ export default function Words() {
           shown = next;
           madeFor = key;
           melt = 0;
-          drop = resized || still ? 0 : 1;
+          drop = resized || still ? 0 : 0.8;
         }
       } else if (melt > 0) melt = Math.max(0, melt - dt / 0.3); // changed their mind on the way
       else if (drop > 0) drop = Math.max(0, drop - dt / 0.62);
@@ -65,7 +65,7 @@ export default function Words() {
       const runs = word.runs.map((v, i) => (i % 4 === 1 ? v + above : v));
       painter.pace(dt * 1000);
       painter.clear();
-      const fall = drop * drop * (3 - 2 * drop);
+      const fall = drop * drop;
       painter.paint({
         uTime: still ? 3 : now % 1000,
         uColor: color,

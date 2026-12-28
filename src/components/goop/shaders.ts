@@ -84,9 +84,10 @@ vec2 field(vec2 p){ // x: the coat, y: the thick fringe over it
   float H=uRes.y;
   float e=mix(-160.,H*1.0+420.,uPour);
   float len=(120.+300.*sin(3.14159*min(uPour,1.)))*smoothstep(0.,.12,uPour);
-  float a=uPour>=1.?400.:p.y<e-260.?e-p.y-60.:p.y>e+len*1.1+260.?-400.:curtain(p,e,len+80.,104.,uSeed,0.);
+  float g=lip(p.x,e,uSeed);
+  float a=uPour>=1.?400.:p.y<g-300.?g-p.y-90.:p.y>g+len*1.1+380.?-400.:curtain(p,e,len+80.,104.,uSeed,0.);
   float s=smoothstep(.12,1.,uPour);
-  float b=p.y>90.+H*.5*s?-400.:curtain(p,mix(-190.,34.,s),(H*.36)*s,118.,uSeed+31.,1.);
+  float b=p.y>90.+H*.5*s?-400.:curtain(p,mix(-190.,34.,s),min(H*.36,uRes.x*.3+70.)*s,118.,uSeed+31.,1.);
   if(uDrain>0.){ // the top of the coat runs down off the screen
     float d=mix(-200.,H+260.,uDrain);
     float n=noise(vec2(p.x*.008+uSeed,1.)); float top=p.y-(d-(90.+150.*uDrain)*n);
