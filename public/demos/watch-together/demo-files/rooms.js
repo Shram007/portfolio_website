@@ -5,7 +5,7 @@ import { LIMITS } from '../protocol.js';
 
 /**
  * @typedef {{ now(): number, setTimeout(fn: () => void, ms: number): any, clearTimeout(t: any): void }} Clock
- * @typedef {{ id: string, send(msg: object): void, clientId?: string, name?: string, roomCode?: string | null }} Member
+ * @typedef {{ id: string, send(msg: object): void, close?(): void, clientId?: string, instance?: string | null, name?: string, roomCode?: string | null }} Member
  * @typedef {{ src: string | null, paused: boolean, stalled: boolean, position: number, updatedAt: number }} PlayState
  * @typedef {{ by: string, waiting: Set<string>, timer: any }} ReadyCheck
  * @typedef {{
@@ -226,7 +226,7 @@ export function createRooms({ timing = {}, clock = realClock, restore = () => nu
     }, t.hostGraceMs);
   }
 
-  /** @param {Member} m @param {{ room: string, clientId: string | null, name: string }} msg */
+  /** @param {Member} m @param {{ room: string, clientId: string | null, instance?: string | null, name: string }} msg */
   function join(m, msg) {
     // One room per member: leave the old one properly, or it keeps a phantom member
     // forever (never empties, never gets deleted, may keep a host who isn't there).
@@ -238,9 +238,21 @@ export function createRooms({ timing = {}, clock = realClock, restore = () => nu
     room.deleteTimer = null;
     // A stable id from the browser, so a refresh or reconnect keeps the host role.
     m.clientId = msg.clientId || m.id;
+    m.instance = msg.instance ?? null;
     m.name = msg.name;
     m.roomCode = code;
     room.clients.add(m);
+    // The same page reconnecting while its old socket is still half-open (Wi-Fi drop, sleep): the
+    // server only notices that one at the next missed heartbeat. Until then it counts as a peer and,
+    // if it was loading when it died, holds the room in a buffer wait. The page has moved on, so drop it.
+    if (m.instance) {
+      for (const old of [...room.clients]) {
+        if (old === m || old.clientId !== m.clientId || old.instance !== m.instance) continue;
+        log('replaced stale connection', { room: code, name: m.name });
+        leave(old);
+        old.close?.();
+      }
+    }
     log('joined', { room: code, name: m.name, peers: room.clients.size });
     if (!room.hostClientId) room.hostClientId = m.clientId;
     m.send({ type: 'hello', id: m.id });

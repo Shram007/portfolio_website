@@ -45,7 +45,8 @@ export default function Home() {
       </section>
 
       {/* PROJECTS */}
-      <section id="projects" className="scroll-mt-16">
+      {/* no extra scroll margin: its colour should fill the screen right up to the nav */}
+      <section id="projects">
         <ProjectsSection />
       </section>
 

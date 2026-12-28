@@ -109,10 +109,14 @@ function hardSeek(to) {
 }
 
 // Data that should be arriving isn't: start the download again from where we are.
-function watchForStuckDownload(rs, starvedNow) {
+// Only while playing, or while short of data. A paused element with enough loaded is allowed to
+// stop downloading, and browsers do: Chrome idles an MP4 download once it is ~20 s ahead. During
+// a room-wide wait for the other person that looked like a dead request, so the player reloaded
+// and threw its own buffer away, and the room then waited on this side as well.
+function watchForStuckDownload(rs, starvedNow, running) {
   const ahead = bufferedAhead(video.buffered, video.currentTime);
   const loadedToEnd = Number.isFinite(video.duration) && video.currentTime + ahead >= video.duration - 0.5;
-  if (rs.paused || loadedToEnd || !(starvedNow || ahead < WATCH_AHEAD)) {
+  if (rs.paused || loadedToEnd || !(starvedNow || (running && !catchUp && ahead < WATCH_AHEAD))) {
     progress = null;
     return;
   }
@@ -147,7 +151,7 @@ function syncTick() {
     starved = nowStarved;
     send({ type: 'buffering', value: starved });
   }
-  watchForStuckDownload(rs, nowStarved);
+  watchForStuckDownload(rs, nowStarved, running);
 
   // Leave the player alone while it loads or while the user drags the seek bar.
   if (video.readyState < HTMLMediaElement.HAVE_METADATA || video.seeking) return;

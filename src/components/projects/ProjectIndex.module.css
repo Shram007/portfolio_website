@@ -3,7 +3,7 @@
 
 .section {
   --ink: #0b0a10; /* everything on the project colours, in both themes */
-  --fall: 1.5s;
+  --fall: 1.65s;
   position: relative;
   isolation: isolate;
   /* lets the bar and the colour reach the edges of the screen, and the drips hang below */
@@ -223,7 +223,8 @@
 }
 
 /* ---------- first time the colour comes down ---------- */
-/* On a dark page the text starts white, so each part turns to ink as the colour passes it. */
+/* On a dark page the text starts white, so each part turns to ink once the colour has passed it (never before: ink on
+   black can't be read). */
 .arriving h2,
 .arriving h2 + p,
 .arriving .item:not(.open) .name span,
@@ -232,13 +233,13 @@
 }
 .arriving h2,
 .arriving h2 + p {
-  transition-delay: calc(var(--fall) * 0.25);
+  transition-delay: calc(var(--fall) * 0.32);
 }
 .arriving .item:not(.open) .name span {
-  transition-delay: calc(var(--fall) * (0.35 + 0.045 * var(--row)));
+  transition-delay: calc(var(--fall) * (0.44 + 0.045 * var(--row)));
 }
 .arriving .stage {
-  transition-delay: calc(var(--fall) * 0.7);
+  transition-delay: calc(var(--fall) * 0.78);
 }
 
 @media (prefers-reduced-motion: reduce) {

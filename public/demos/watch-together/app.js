@@ -29,11 +29,20 @@ const clientId = (() => {
   }
 })();
 
-// Fast pings until the estimate settles, then just enough to follow clock drift.
+// One per page load, so the server can tell this page reconnecting (drop its old socket) from a
+// duplicated tab, which copies sessionStorage and so shares the clientId.
+const instance = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+// Fast pings until the clock estimate settles, then every PING_MS. The pings double as a liveness
+// check: a socket that hears nothing for DEAD_MS is treated as dead.
+const PING_MS = 10_000;
+const DEAD_MS = 25_000;
+let lastHeard = 0;
+
 function pingLoop(sock, count) {
   if (sock !== S.ws || sock.readyState !== WebSocket.OPEN) return;
   sock.send(JSON.stringify({ type: 'ping', t: Date.now() }));
-  setTimeout(() => pingLoop(sock, count + 1), count < 5 ? 2000 : 30000);
+  setTimeout(() => pingLoop(sock, count + 1), count < 5 ? 2000 : PING_MS);
 }
 
 const handlers = {
@@ -63,25 +72,79 @@ const handlers = {
 };
 
 function connect() {
+  clearTimeout(reconnectTimer);
   const sock = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   S.ws = sock;
+  lastHeard = Date.now();
   sock.onopen = () => {
     retry = 0;
+    lastHeard = Date.now();
     resetSync();
     resetCall();
-    send({ type: 'join', room: S.roomCode, clientId, name: S.myName });
+    send({ type: 'join', room: S.roomCode, clientId, instance, name: S.myName });
     pingLoop(sock, 0);
   };
   sock.onmessage = (e) => {
+    lastHeard = Date.now();
     const msg = JSON.parse(e.data);
     handlers[msg.type]?.(msg);
   };
   sock.onclose = () => {
     if (sock !== S.ws) return;
-    setStatus('Reconnecting…');
-    setTimeout(connect, Math.min(1000 * 2 ** retry++, 10000));
+    scheduleReconnect();
   };
 }
+
+let reconnectTimer = null;
+function scheduleReconnect(delay = Math.min(1000 * 2 ** retry++, 10000)) {
+  setStatus('Reconnecting…');
+  clearTimeout(reconnectTimer);
+  reconnectTimer = setTimeout(connect, delay);
+}
+
+// Give up on a socket without waiting for its close event. On a dead path (Wi-Fi dropped, laptop
+// slept, the Tailscale route changed) the browser can sit on a silent socket for minutes before
+// it fires `close`, and meanwhile nothing we send reaches the room and nothing reaches us.
+function abandon(sock, delay) {
+  if (sock !== S.ws) return;
+  sock.onopen = sock.onmessage = sock.onclose = null;
+  try {
+    sock.close();
+  } catch {}
+  S.ws = null;
+  scheduleReconnect(delay);
+}
+
+setInterval(() => {
+  const sock = S.ws;
+  if (!sock || !S.roomCode) return;
+  // Still connecting after DEAD_MS: that attempt is stuck too.
+  if (Date.now() - lastHeard > DEAD_MS) {
+    console.warn(`no word from the server for ${DEAD_MS / 1000} s: reconnecting`);
+    abandon(sock, 0);
+  }
+}, 2000);
+
+// Coming back (network up again, tab shown again, machine woke): check now instead of waiting
+// for the watchdog. A dead socket is replaced; a live one just answers the ping.
+function recheck() {
+  if (!S.roomCode) return;
+  const sock = S.ws;
+  if (!sock || sock.readyState === WebSocket.CLOSED || sock.readyState === WebSocket.CLOSING) {
+    retry = 0;
+    return scheduleReconnect(0);
+  }
+  if (sock.readyState === WebSocket.OPEN) {
+    sock.send(JSON.stringify({ type: 'ping', t: Date.now() }));
+    // No answer within a few seconds after a network change means the old path is gone.
+    const asked = Date.now();
+    setTimeout(() => {
+      if (S.ws === sock && lastHeard < asked) abandon(sock, 0);
+    }, 4000);
+  }
+}
+window.addEventListener('online', recheck);
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && recheck());
 
 function joinRoom(e) {
   e?.preventDefault();

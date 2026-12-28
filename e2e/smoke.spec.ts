@@ -154,6 +154,16 @@ test("projects: opening one drips its colour over the whole section and the site
   await expect(page.locator("html")).not.toHaveAttribute("data-drip");
 });
 
+test("the demos on this site load without errors", async ({ page }) => {
+  for (const demo of ["office-hub", "voice-tutor", "job-search", "watch-together"]) {
+    const errors = trackConsoleErrors(page);
+    const res = await page.goto(`/demos/${demo}/index.html`);
+    expect(res?.status(), demo).toBe(200);
+    await page.waitForTimeout(800);
+    expect(errors, demo).toEqual([]);
+  }
+});
+
 test("experience shows every role at once, with Orris Care in the past", async ({ page }) => {
   await page.goto("/");
   const roles = page.locator("[data-role]");
