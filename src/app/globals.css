@@ -63,7 +63,7 @@ html {
   transition: background-color 0.35s, color 0.35s;
 }
 [data-drip] .site-nav {
-  background-color: color-mix(in srgb, var(--drip) 88%, transparent);
+  background-color: var(--drip);
   color: #0b0a10;
 }
 [data-drip] .site-nav nav :is(a, button, span) {

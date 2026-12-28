@@ -229,7 +229,7 @@
     #fsChatInput { flex:1; min-width:0; }
 
     /* ---- popped-out call window ---- */
-    /* Only her video: soft pink frame, a tiny heart, no buttons. */
+    /* Only their video: soft pink frame, a tiny heart, no buttons. */
     body.pip { margin:0; height:100vh; padding:8px; background:var(--bg); }
     .pip-frame { position:relative; height:100%; border:2px solid var(--accent-2); border-radius:18px; overflow:hidden; background:#000; box-shadow:0 10px 30px rgba(184,58,98,.25); }
     .pip-frame video { width:100%; height:100%; object-fit:cover; display:block; }
@@ -367,7 +367,7 @@
           <button id="callStart" class="primary" type="button">Start call</button>
           <button id="micBtn" class="round" type="button" title="Mute" aria-label="Mute" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-mic"/><path class="slash" d="M4 4l16 16"/></svg></button>
           <button id="camBtn" class="round" type="button" title="Turn camera off" aria-label="Turn camera off" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-cam"/><path class="slash" d="M3 4l17 16"/></svg></button>
-          <button id="popoutBtn" class="round" type="button" title="Pop out her video, above other windows" aria-label="Pop out video"><svg class="i" aria-hidden="true"><use href="#i-popout"/></svg></button>
+          <button id="popoutBtn" class="round" type="button" title="Pop out their video, above other windows" aria-label="Pop out video"><svg class="i" aria-hidden="true"><use href="#i-popout"/></svg></button>
           <button id="callEnd" class="round danger" type="button" title="Hang up" aria-label="Hang up" hidden><svg class="i" aria-hidden="true"><use href="#i-hangup"/></svg></button>
         </div>
       </div>

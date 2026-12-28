@@ -27,10 +27,10 @@ export function toast(name, text) {
   while ($('toasts').children.length > 4) $('toasts').firstChild.remove();
 }
 
-// Shown in the call tile while her video is in the pop-out window.
+// Shown in the call tile while their video is in the pop-out window.
 const poppedNote = document.createElement('div');
 poppedNote.className = 'popped';
-poppedNote.textContent = 'Her video is popped out';
+poppedNote.textContent = 'Their video is popped out';
 
 function placeCall() {
   const target = isStageFullscreen() ? fsCall : null;
@@ -48,7 +48,7 @@ function placeCall() {
     if (remoteVideo.parentNode !== $('videos')) $('videos').prepend(remoteVideo);
     poppedNote.remove();
   }
-  const label = pipWin ? 'Bring her video back' : 'Pop out her video, above other windows';
+  const label = pipWin ? 'Bring their video back' : 'Pop out their video, above other windows';
   $('popoutBtn').title = label;
   $('popoutBtn').setAttribute('aria-label', pipWin ? 'Pop video back in' : 'Pop out video');
   $('popoutBtn').classList.toggle('on', !!pipWin);
@@ -121,11 +121,11 @@ fsCall.addEventListener('pointerdown', (e) => {
   fsCall.addEventListener('pointerup', up);
 });
 
-// Pop out: Document Picture-in-Picture puts her video, and nothing else, in a small window that
+// Pop out: Document Picture-in-Picture puts their video, and nothing else, in a small window that
 // stays on top of other apps. Chromium only; elsewhere fall back to classic PiP of the same video.
 async function togglePopout() {
   if (pipWin) return pipWin.close();
-  if (!remoteVideo.srcObject) return setStatus('Pop-out shows her video, so start a call first');
+  if (!remoteVideo.srcObject) return setStatus('Pop-out shows their video, so start a call first');
   if ('documentPictureInPicture' in window) {
     try {
       const w = await /** @type {any} */ (window).documentPictureInPicture.requestWindow({ width: 360, height: 220 });

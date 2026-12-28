@@ -22,7 +22,7 @@ export function addMessage(name, text, mine) {
   if (!mine && isStageFullscreen()) toast(name, text);
 }
 
-// Bundled pictures (public/emoji/, Fluent 3D) so a reaction looks the same on her phone and your
+// Bundled pictures (public/emoji/, Fluent 3D) so a reaction looks the same on their phone and your
 // PC. If one fails to load, the device's own emoji is shown instead.
 const EMOJI_IMAGES = true;
 const byEmoji = new Map(REACTION_LIST.map((r) => [r.emoji, r]));
@@ -36,7 +36,7 @@ function emojiEl(emoji) {
   if (!EMOJI_IMAGES || !r) return text;
   const img = document.createElement('img');
   img.className = 'emo';
-  img.src = `/emoji/${r.file}.png`;
+  img.src = `emoji/${r.file}.png`;
   img.alt = r.name;
   img.draggable = false;
   img.addEventListener('error', () => img.replaceWith(text), { once: true });

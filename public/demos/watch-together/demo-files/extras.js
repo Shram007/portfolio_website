@@ -125,7 +125,7 @@ toggle.type = 'button';
 head.append(title, count, toggle);
 const list = el('ul');
 tour.append(head, list);
-$('side').insertBefore(tour, $('reactions'));
+$('side').insertBefore(tour, $('reactBox'));
 
 // Short windows start folded to the next step, so the chat keeps its room.
 let open = store.get('wt-demo-tour-open', innerHeight >= 1000);
