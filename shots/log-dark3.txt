@@ -1,5 +1,5 @@
-34s dark3 i3-dark rest
-37s dark3 i3-dark hover
-44s dark3 i3-dark open1
-50s dark3 i3-dark open
-50s dark3 console: 0 []
+24s dark3 i3-dark rest
+26s dark3 i3-dark hover
+30s dark3 i3-dark open1
+34s dark3 i3-dark open
+34s dark3 console: 0 []
