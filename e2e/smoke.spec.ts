@@ -134,6 +134,26 @@ test("projects: every name ends on the same edge and nothing on stage is cut off
   }
 });
 
+test("projects: opening one drips its colour over the whole section and the site's bar", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const settled = page.locator("#projects [data-settled]");
+  await expect(settled).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
+  await page.locator("#projects ul").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(settled).toHaveCSS("background-color", "rgb(244, 114, 182)");
+  await expect(page.locator("html")).toHaveAttribute("data-drip", "");
+
+  // two quick presses: the last one wins and nothing is left falling
+  await projectName(page, "Watch Together").click();
+  await projectName(page, "Job Search").click();
+  await expect(settled).toHaveCSS("background-color", "rgb(96, 165, 250)");
+  await expect(page.locator("#projects [data-falling] path")).toHaveCount(0);
+
+  await page.locator("#contact").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  await expect(page.locator("html")).not.toHaveAttribute("data-drip");
+});
+
 test("experience shows every role at once, with Orris Care in the past", async ({ page }) => {
   await page.goto("/");
   const roles = page.locator("[data-role]");

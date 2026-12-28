@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fallAt, restingFingers, sheetPath } from "@/components/projects/drip";
 import { fitWidth, MEASURE_EM } from "./fitWidth";
 import { indexedProjects, isOnSite, nameOf } from "./projectIndex";
 
@@ -34,5 +35,22 @@ describe("fitWidth", () => {
     const { wdth, em } = fitWidth("A name that is much too long for one line of the index");
     expect(wdth).toBe(50);
     expect(em).toBeGreaterThan(MEASURE_EM);
+  });
+});
+
+describe("colour drip", () => {
+  const flat = (width: number) => sheetPath(width, 1000, restingFingers(width));
+
+  it("ends every fall in the shape it rests in, so a new colour covers the last one", () => {
+    const { edge, fingers } = fallAt(1, 1440, 1000, () => 1.3);
+    expect(sheetPath(1440, edge, fingers)).toBe(flat(1440));
+  });
+
+  it("draws a clean path at every point of the fall", () => {
+    for (let progress = 0; progress <= 1; progress += 0.05) {
+      const { edge, fingers } = fallAt(progress, 390, 900, () => 1);
+      expect(sheetPath(390, edge, fingers)).not.toMatch(/NaN|Infinity/);
+      expect(Math.max(...fingers.map((f) => edge + f.length))).toBeLessThanOrEqual(1100);
+    }
   });
 });

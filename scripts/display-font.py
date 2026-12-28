@@ -7,7 +7,7 @@ basic Latin only, and writes:
                                  every name to the same measure without the browser
 
 Usage: python scripts/display-font.py path/to/anybody-latin-standard-normal.woff2
-Needs: fonttools, brotli. Source: npm package @fontsource-variable/anybody.
+Needs: fonttools, brotli, skia-pathops. Source: npm package @fontsource-variable/anybody.
 """
 
 import json
@@ -15,6 +15,9 @@ import sys
 
 from fontTools.subset import Options, Subsetter
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.removeOverlaps import removeOverlaps
+from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.varLib.instancer import instantiateVariableFont
 
 WEIGHT = 850
@@ -35,6 +38,43 @@ subset = Subsetter(options)
 subset.populate(unicodes=[*range(0x20, 0x7F), 0x2013, 0x2019])
 subset.subset(font)
 font.flavor = "woff2"
+font.save("src/fonts/anybody-wdth.woff2")
+
+
+def merge_overlaps(font, char, narrow, wide):
+    """Draws `char` as one outline. Its parts overlap in the source, which shows as seams when only outlined.
+
+    Variable fonts can't have overlaps removed directly, so this does it at two widths where the result has
+    the same points, and puts those back as the glyph. The shapes change evenly with width, so two are enough.
+    """
+    name = font.getBestCmap()[ord(char)]
+    drawn = {}
+    for width in (narrow, 100, wide):
+        static = instantiateVariableFont(TTFont("src/fonts/anybody-wdth.woff2"), {"wdth": width})
+        removeOverlaps(static, [name])
+        glyph = static["glyf"][name]
+        points = [*glyph.coordinates, (0, 0), (static["hmtx"][name][0], 0), (0, 0), (0, 0)]
+        drawn[width] = (glyph, points)
+    base, at_100 = drawn[100]
+    for glyph, _ in drawn.values():
+        assert bytes(glyph.flags) == bytes(base.flags) and glyph.endPtsOfContours == base.endPtsOfContours, char
+
+    def delta(width, target):
+        scale = (target - 100) / (width - 100)
+        return GlyphCoordinates(
+            [(round((x - x0) * scale), round((y - y0) * scale)) for (x, y), (x0, y0) in zip(drawn[width][1], at_100)]
+        )
+
+    font["glyf"][name] = base
+    font["gvar"].variations[name] = [
+        TupleVariation({"wdth": (-1.0, -1.0, 0.0)}, delta(narrow, 50)),
+        TupleVariation({"wdth": (0.0, 1.0, 1.0)}, delta(wide, 150)),
+    ]
+
+
+font = TTFont("src/fonts/anybody-wdth.woff2")
+merge_overlaps(font, "R", 75, 150)
+merge_overlaps(font, "Q", 75, 125)
 font.save("src/fonts/anybody-wdth.woff2")
 
 font = TTFont("src/fonts/anybody-wdth.woff2")

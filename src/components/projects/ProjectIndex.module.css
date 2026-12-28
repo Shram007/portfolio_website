@@ -1,10 +1,45 @@
 /* Projects index: every name fills the same measure (see lib/fitWidth.ts). Filled names run on this site,
-   outlined ones don't. The open project's colour runs from its name into the stage. */
+   outlined ones don't. The open project's colour drips down behind the whole section (ColorDrip.tsx). */
+
+.section {
+  --ink: #0b0a10; /* everything on the project colours, in both themes */
+  --fall: 1.5s;
+  position: relative;
+  isolation: isolate;
+  /* lets the bar and the colour reach the edges of the screen, and the drips hang below */
+  overflow-x: clip;
+}
+/* On colour, the section's own text, borders and focus rings all switch to ink. */
+.colored {
+  --background: var(--color);
+  --foreground: var(--ink);
+  --muted-foreground: var(--ink);
+  --primary: var(--ink);
+  color: var(--ink);
+}
+
+/* ---------- colour ---------- */
+.drip,
+.drip > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.drip {
+  z-index: -1;
+}
+.drip svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.drip .hanging {
+  top: calc(100% - 1px);
+  fill: none;
+}
 
 .index {
-  --ink: #0b0a10; /* text on the project colours, in both themes */
   --inset: 0.625rem;
-  --ease: cubic-bezier(0.3, 0.7, 0.1, 1);
   position: relative;
   margin: 0 calc(var(--inset) * -1);
   padding: 0;
@@ -39,18 +74,8 @@
   white-space: nowrap;
 }
 .name .outlined {
-  -webkit-text-fill-color: var(--background);
-  -webkit-text-stroke: 0.05em var(--foreground);
-  /* stroke first, then fill, so only the outer half shows and overlapping parts of a letter stay hidden */
-  paint-order: stroke fill;
-}
-@media (hover: hover) {
-  .item:not(.open) .name:hover span {
-    color: var(--primary);
-  }
-  .item:not(.open) .name:hover .outlined {
-    -webkit-text-stroke-color: var(--primary);
-  }
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0.032em currentColor;
 }
 .name:focus-visible {
   z-index: 2;
@@ -58,23 +83,27 @@
   outline-offset: 1px;
 }
 
+/* The bar behind a name, from the edge of the screen. */
 .name::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: var(--accent);
+  inset: 0 0 0 -50vw;
+  background: var(--foreground);
   transform: scaleX(0);
   transform-origin: 0 50%;
+  transition: transform 0.22s cubic-bezier(0.3, 0.7, 0.1, 1);
+}
+@media (hover: hover) {
+  .item:not(.open) .name:hover::before {
+    opacity: 0.14;
+    transform: none;
+  }
 }
 .open .name::before {
   transform: none;
 }
 .open .name span {
-  color: var(--ink);
-}
-.open .name .outlined {
-  -webkit-text-fill-color: var(--accent);
-  -webkit-text-stroke-color: var(--ink);
+  color: var(--background);
 }
 
 /* ---------- stage ---------- */
@@ -82,9 +111,7 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  padding: 0.375rem var(--inset) 1.25rem;
-  background: var(--accent);
-  color: var(--ink);
+  padding: var(--inset) var(--inset) 2rem;
 }
 .picture {
   position: relative;
@@ -96,7 +123,7 @@
   object-position: 50% 0;
 }
 .diagram {
-  background: var(--ink);
+  background: #0b0a10;
 }
 .diagram img {
   object-fit: contain;
@@ -142,14 +169,14 @@
   align-items: center;
   min-height: 2.75rem;
   padding: 0 1rem;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--foreground);
   font-size: 0.9375rem;
   font-weight: 600;
   white-space: nowrap;
 }
 .links .primary {
-  background: var(--ink);
-  color: #fff;
+  background: var(--foreground);
+  color: var(--background);
 }
 .links a:hover {
   text-decoration: underline;
@@ -157,7 +184,7 @@
   text-underline-offset: 0.2em;
 }
 .links a:focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--foreground);
   outline-offset: 3px;
 }
 
@@ -165,15 +192,7 @@
 @media (min-width: 1024px) {
   .index {
     --names: 46%;
-    --flow: 0.45s;
     margin-right: 0;
-  }
-  /* what the new colour flows over */
-  .index::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 0 var(--names);
-    background: var(--previous);
   }
   .name {
     width: var(--names);
@@ -182,15 +201,14 @@
   }
   .stage {
     position: absolute;
-    inset: 0 0 0 var(--names);
+    inset: 0 0 0 calc(var(--names) + 1.75rem);
     gap: 1.125rem;
-    padding: 0 1.75rem 1.5rem;
+    padding: 0;
   }
-  /* The picture runs off the top and right edges and gives up its height first when the text is long. */
+  /* The picture gives up its height first when the text is long. */
   .picture {
     flex: 0 1 auto;
     min-height: 8rem;
-    margin-right: -1.75rem;
   }
   .foot {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -198,35 +216,34 @@
     gap: 1.5rem;
     margin-top: auto;
   }
-
-  .index[data-moved] .open .name::before {
-    animation: bar 0.16s ease-in both;
-  }
-  .index[data-moved] .open .stage {
-    animation: flow var(--flow) 0.14s var(--ease) both;
+  /* the open name's bar carries on to the stage */
+  .open .name::before {
+    right: -1.75rem;
   }
 }
 
-@keyframes bar {
-  from {
-    transform: scaleX(0);
-  }
+/* ---------- first time the colour comes down ---------- */
+/* On a dark page the text starts white, so each part turns to ink as the colour passes it. */
+.arriving h2,
+.arriving h2 + p,
+.arriving .item:not(.open) .name span,
+.arriving .stage {
+  transition: color 0.15s;
 }
-/* From the open name's row at the left edge out to the whole stage. */
-@keyframes flow {
-  from {
-    clip-path: inset(
-      calc(var(--row) / var(--count) * 100%) 100% calc((var(--count) - 1 - var(--row)) / var(--count) * 100%) 0
-    );
-  }
-  to {
-    clip-path: inset(0);
-  }
+.arriving h2,
+.arriving h2 + p {
+  transition-delay: calc(var(--fall) * 0.25);
+}
+.arriving .item:not(.open) .name span {
+  transition-delay: calc(var(--fall) * (0.35 + 0.045 * var(--row)));
+}
+.arriving .stage {
+  transition-delay: calc(var(--fall) * 0.7);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .index[data-moved] .open .name::before,
-  .index[data-moved] .open .stage {
-    animation: none;
+  .section *,
+  .name::before {
+    transition: none !important;
   }
 }
