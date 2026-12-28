@@ -15,8 +15,8 @@ async function visit(side, name, { width = 1440, height = 900, dark = false, red
     const target = page.locator(at).first();
     if (open) await page.locator("#projects").getByRole("button", { name: open, exact: true }).click();
     await target.evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
-    await page.waitForTimeout(900);
-    if (act) await act(page);
+    await page.waitForTimeout(2600);
+    if (act) await act(page, name);
     if (full) await target.screenshot({ path: `${out}/${side}-${name}.png` });
     else await page.screenshot({ path: `${out}/${side}-${name}.png` });
   } catch (e) { console.log(`FAILED ${side}-${name}: ${e.message}`); }
@@ -28,7 +28,7 @@ const block = "#projects ul";
 const jobs = [];
 for (const dark of [false, true]) {
   const t = dark ? "dark" : "light";
-  for (const side of ["before", "after"]) {
+  for (const side of ["after"]) {
     jobs.push([side, `projects-desktop-${t}`, { dark, full: true }]);
     jobs.push([side, `experience-desktop-${t}`, { dark, at: "#experience", full: true }]);
     jobs.push([side, `projects-phone-${t}`, { ...phone, dark, full: true }]);
@@ -42,16 +42,41 @@ jobs.push(["after", "open-1024-voice-tutor", { width: 1024, height: 768, open: "
 jobs.push(["after", "tablet", { width: 820, height: 1180, at: "#projects", full: true }]);
 jobs.push(["after", "phone-320", { ...phone, width: 320, open: "Job Search", at: block, full: true }]);
 jobs.push(["after", "focus", { at: block, act: async (p) => { await p.keyboard.press("Tab"); await p.locator("#projects").getByRole("button", { name: "ClinicFlow", exact: true }).focus(); await p.keyboard.press("ArrowDown"); } }]);
-for (const ms of [120, 260]) jobs.push(["after", `flow-${ms}`, { at: block, act: async (p) => {
-  await p.locator("#projects").getByRole("button", { name: "Travel Agent Atlas", exact: true }).click();
-  await p.evaluate((t) => document.getAnimations().forEach((a) => { if (["bar", "flow"].some((n) => a.animationName?.includes(n))) { a.pause(); a.currentTime = t; } }), ms);
+for (const dark of [false, true]) jobs.push(["after", `drip-end-${dark ? "dark" : "light"}`, { dark, at: block, act: async (p, n) => {
+  // frames of one press, with the clock stopped between them
+  await p.clock.install(); await p.clock.pauseAt(Date.now() + 5000);
+  await p.locator("#projects").getByRole("button", { name: dark ? "Watch Together" : "Travel Agent Atlas", exact: true }).click();
+  for (let i = 1; i <= 6; i++) { await p.clock.runFor(260); await p.screenshot({ path: `${out}/after-${n}-frame${i}.png` }); }
+  await p.clock.runFor(2000);
 } }]);
+jobs.push(["after", "first-drip-dark", { dark: true, at: "#home", act: async (p, n) => {
+  await p.clock.install(); await p.clock.pauseAt(Date.now() + 5000);
+  await p.locator("#projects").evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+  for (let i = 1; i <= 5; i++) { await p.clock.runFor(300); await p.waitForTimeout(80); await p.screenshot({ path: `${out}/after-${n}-frame${i}.png` }); }
+} }]);
+jobs.push(["after", "section-end", { at: "#experience", act: async (p) => { await p.evaluate(() => window.scrollBy({ top: -420, behavior: "instant" })); await p.waitForTimeout(2200); } }]);
+jobs.push(["after", "phone-view", { ...phone, open: "ClinicFlow", at: "#projects ul li:nth-child(5)" }]);
+jobs.push(["after", "wide", { width: 2200, height: 1200, at: "#projects" }]);
+jobs.push(["after", "focus-dark", { dark: true, at: block, act: async (p) => { await p.keyboard.press("Tab"); await p.locator("#projects").getByRole("button", { name: "ClinicFlow", exact: true }).focus(); await p.keyboard.press("ArrowDown"); } }]);
 jobs.push(["after", "reduced-motion", { reduce: true, at: block, act: async (p) => {
   await p.locator("#projects").getByRole("button", { name: "AI QA Engineer", exact: true }).click();
-  const n = await p.evaluate(() => document.getAnimations().filter((a) => ["bar", "flow"].some((n) => a.animationName?.includes(n))).length);
+  const n = await p.locator("[data-falling] path").count();
   console.log("reduced motion: projects animations running =", n);
 } }]);
 
 await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift()); ) await visit(...j); }));
+// how smoothly it runs: frames during one fall, and a film of three presses
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: "dark", recordVideo: { dir: `${out}/video`, size: { width: 1280, height: 800 } } });
+  const p = await ctx.newPage();
+  await p.goto("http://localhost:3201/"); await p.waitForLoadState("networkidle"); await p.waitForTimeout(500);
+  await p.locator("a[href='#projects']").first().click(); await p.waitForTimeout(3200);
+  for (const n of ["Watch Together", "ClinicFlow", "Travel Agent Atlas"]) {
+    const frames = p.evaluate(() => new Promise((r) => { let n = 0, worst = 0, last = performance.now(); const end = last + 1500; const f = (t) => { n++; worst = Math.max(worst, t - last); last = t; t < end ? requestAnimationFrame(f) : r({ n, worst: Math.round(worst) }); }; requestAnimationFrame(f); }));
+    await p.locator("#projects").getByRole("button", { name: n, exact: true }).click();
+    console.log("fall", n, JSON.stringify(await frames)); await p.waitForTimeout(1200);
+  }
+  await ctx.close();
+}
 console.log("console errors:", errors.length, [...new Set(errors)].slice(0, 5));
 await browser.close();
