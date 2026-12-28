@@ -65,6 +65,20 @@ jobs.push(["after", "reduced-motion", { reduce: true, at: block, act: async (p) 
 } }]);
 
 await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift()); ) await visit(...j); }));
+// the demos themselves, at the size the project pictures use
+for (const demo of ["office-hub", "voice-tutor", "job-search", "watch-together"]) {
+  for (const scheme of ["light", "dark"]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 0.75, colorScheme: scheme });
+    const p = await ctx.newPage(); const outside = new Set();
+    p.on("console", (m) => ["error", "warning"].includes(m.type()) && console.log("demo", demo, m.type(), m.text().slice(0, 160)));
+    p.on("request", (r) => { if (!/^(http:\/\/localhost:3201|data:|blob:)/.test(r.url())) outside.add(r.url().slice(0, 80)); });
+    await p.goto(`http://localhost:3201/demos/${demo}/index.html`); await p.waitForTimeout(3500);
+    await p.screenshot({ path: `${out}/demo-${demo}-${scheme}.png` });
+    if (scheme === "light") { await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(600); await p.screenshot({ path: `${out}/demo-${demo}-phone.png` }); }
+    console.log("demo", demo, scheme, "outside requests:", [...outside]);
+    await ctx.close();
+  }
+}
 // how smoothly it runs: frames during one fall, and a film of three presses
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: "dark", recordVideo: { dir: `${out}/video`, size: { width: 1280, height: 800 } } });

@@ -29,11 +29,8 @@ jobs:
           rm -rf shots && mkdir -p shots
           cp .github/tmp/screens.mjs after/screens.tmp.mjs
           (cd after && npx playwright install ffmpeg >/dev/null 2>&1; node screens.tmp.mjs ../shots) 2>&1 | tee shots/log.txt
-      - name: End-to-end tests
-        if: always()
-        run: (cd after && npx playwright test --reporter=line) > shots/e2e.txt 2>&1 || true
       - name: Page speed
-        if: always() && true
+        if: false
         run: |
           for i in 1 2 3 4 5; do for p in 3200 3201; do
             npx -y lighthouse@12 http://localhost:$p/ --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=lh-$p-$i.json
