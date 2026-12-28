@@ -1,0 +1,30 @@
+[WebServer]  ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+[WebServer]  We detected multiple lockfiles and selected the directory of /home/runner/work/portfolio_website/portfolio_website/package-lock.json as the root directory.
+[WebServer]  To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+[WebServer]    See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+[WebServer]  Detected additional lockfiles: 
+[WebServer]    * /home/runner/work/portfolio_website/portfolio_website/after/package-lock.json
+[WebServer] 
+
+
+Running 18 tests using 2 workers
+
+[1/18] [chrome] › e2e/smoke.spec.ts:10:5 › home loads with no console errors and core sections
+[2/18] [chrome] › e2e/smoke.spec.ts:21:5 › old section routes redirect to anchors
+[3/18] [chrome] › e2e/smoke.spec.ts:28:5 › robots, sitemap and OG image are served
+[4/18] [chrome] › e2e/smoke.spec.ts:34:5 › security headers are present
+[5/18] [chrome] › e2e/smoke.spec.ts:41:5 › only the Voice Tutor demo may use the mic
+[6/18] [chrome] › e2e/smoke.spec.ts:48:5 › unknown routes show the 404 page
+[7/18] [chrome] › e2e/smoke.spec.ts:54:5 › theme toggle switches to dark and back
+[8/18] [chrome] › e2e/smoke.spec.ts:63:5 › command palette opens with Ctrl+K, filters and closes
+[9/18] [chrome] › e2e/smoke.spec.ts:78:5 › projects: one is always on stage, and pressing a name swaps it
+[10/18] [chrome] › e2e/smoke.spec.ts:97:5 › projects: arrow keys move between names and Enter opens one
+[11/18] [chrome] › e2e/smoke.spec.ts:111:5 › projects: every name ends on the same edge and nothing on stage is cut off
+[12/18] [chrome] › e2e/smoke.spec.ts:137:5 › experience shows every role at once, with Orris Care in the past
+[13/18] [chrome] › e2e/smoke.spec.ts:150:7 › Mission Control › console entry plays through to the report, with a wrong pick on the way
+[14/18] [chrome] › e2e/smoke.spec.ts:183:7 › Mission Control › opens from the palette and Esc closes it
+[15/18] [chrome] › e2e/smoke.spec.ts:194:7 › Mission Control › opens from the astronaut and can be skipped
+[16/18] [chrome] › e2e/smoke.spec.ts:211:5 › contact form shows success and error states (API mocked)
+[17/18] [chrome] › e2e/smoke.spec.ts:234:7 › mobile › no horizontal overflow and menu works
+[18/18] [chrome] › e2e/smoke.spec.ts:247:7 › mobile › a pressed project name stays put while the one above it closes
+  18 passed (14.1s)

@@ -1,0 +1,2 @@
+reduced motion: projects animations running = 0
+console errors: 0 []
