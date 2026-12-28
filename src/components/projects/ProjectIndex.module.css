@@ -86,18 +86,17 @@
   background: var(--accent);
   color: var(--ink);
 }
-.stage[hidden] {
-  display: none;
-}
 .picture {
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: var(--ink);
 }
 .picture img {
   object-fit: cover;
   object-position: 50% 0;
+}
+.diagram {
+  background: var(--ink);
 }
 .diagram img {
   object-fit: contain;

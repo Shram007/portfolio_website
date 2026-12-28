@@ -21,7 +21,7 @@ function Marked({ text }: { text: string }) {
   );
 }
 
-/** Every role on the page at once: when and where on the left, what was done on the right. */
+/** Every role on the page at once: who, when and where on the left, what was done on the right. */
 export default function WorkExperience({ experiences }: { experiences: WorkExperienceItem[] }) {
   return (
     <div className="section-enter">
@@ -30,22 +30,9 @@ export default function WorkExperience({ experiences }: { experiences: WorkExper
 
         <ol className="mx-auto max-w-5xl divide-y divide-border border-y border-border">
           {experiences.map((role) => (
-            <li key={role.id} className="grid gap-x-10 gap-y-3 py-8 md:grid-cols-[12rem_minmax(0,1fr)]" data-role>
-              <div className="text-sm leading-6 text-muted-foreground">
-                <p className="font-medium tabular-nums text-foreground">
-                  <time dateTime={role.startDate}>{formatMonth(role.startDate)}</time>
-                  {" – "}
-                  {role.current || !role.endDate ? (
-                    "Present"
-                  ) : (
-                    <time dateTime={role.endDate}>{formatMonth(role.endDate)}</time>
-                  )}
-                </p>
-                <p>{role.location}</p>
-              </div>
-
+            <li key={role.id} className="grid gap-x-10 gap-y-3 py-7 md:grid-cols-[17rem_minmax(0,1fr)]" data-role>
               <div>
-                <h3 className="text-xl font-bold leading-snug">
+                <h3 className="text-lg font-bold leading-snug">
                   {role.companyUrl ? (
                     <a
                       href={role.companyUrl}
@@ -61,21 +48,27 @@ export default function WorkExperience({ experiences }: { experiences: WorkExper
                   )}
                 </h3>
                 <p className="mt-0.5 font-medium text-primary">{role.position}</p>
-                <p className="mt-2 text-foreground">{role.description}</p>
+                <p className="mt-1.5 text-sm tabular-nums text-foreground">
+                  <time dateTime={role.startDate}>{formatMonth(role.startDate)}</time>
+                  {" – "}
+                  {role.current || !role.endDate ? (
+                    "Present"
+                  ) : (
+                    <time dateTime={role.endDate}>{formatMonth(role.endDate)}</time>
+                  )}
+                </p>
+                <p className="text-sm text-muted-foreground">{role.location}</p>
+              </div>
 
-                <ul className="mt-4 max-w-[70ch] list-disc space-y-2 pl-5 text-[0.9375rem] leading-relaxed text-muted-foreground marker:text-primary">
+              <div>
+                <p className="leading-snug text-foreground">{role.description}</p>
+                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[0.9375rem] leading-normal text-muted-foreground marker:text-primary">
                   {role.achievements.map((achievement) => (
                     <li key={achievement}>
                       <Marked text={achievement} />
                     </li>
                   ))}
                 </ul>
-
-                {role.technologies.length > 0 && (
-                  <p className="mt-4 text-sm text-muted-foreground">
-                    <span className="font-medium text-foreground">Built with</span> {role.technologies.join(", ")}
-                  </p>
-                )}
               </div>
             </li>
           ))}

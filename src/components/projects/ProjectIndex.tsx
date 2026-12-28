@@ -136,7 +136,7 @@ export default function ProjectIndex({ measures }: ProjectIndexProps) {
                 type="button"
                 className={styles.name}
                 aria-expanded={isOpen}
-                aria-controls={`project-${project.id}`}
+                aria-controls={isOpen ? `project-${project.id}` : undefined}
                 onClick={(event) => toggle(project, event)}
                 onKeyDown={(event) => onKeyDown(event, index)}
               >
@@ -148,9 +148,11 @@ export default function ProjectIndex({ measures }: ProjectIndexProps) {
                 </span>
               </button>
             </h3>
-            <div id={`project-${project.id}`} className={styles.stage} hidden={!isOpen}>
-              <Details project={project} />
-            </div>
+            {isOpen && (
+              <div id={`project-${project.id}`} className={styles.stage}>
+                <Details project={project} />
+              </div>
+            )}
           </li>
         );
       })}

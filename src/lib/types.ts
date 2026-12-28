@@ -39,7 +39,6 @@ export interface WorkExperienceItem {
   description: string;
   /** One per line of work. `**double asterisks**` mark the part to read first. */
   achievements: string[];
-  technologies: string[];
   companyUrl?: string;
 }
 

@@ -14,7 +14,6 @@ export const experiences: WorkExperienceItem[] = [
       "**Built an AI clinical decision support system** that returns evidence-backed answers at the point of care, serving a pilot cohort of physicians and residents.",
       "**Contributed across the full stack** (retrieval/RAG, FastAPI, LLM orchestration, React) as **one of 3 engineers** on a founding-stage team.",
     ],
-    technologies: ["RAG", "FastAPI", "LLM orchestration", "React"],
   },
   {
     id: "2",
@@ -30,7 +29,6 @@ export const experiences: WorkExperienceItem[] = [
       "**Built a deterministic seed-driven pipeline** emitting Open-PSA MEF fault-tree and event-tree XML, reproducible across runs, with batch mode for multi-input generation.",
       "**Shipped quality gates** (Jest and Cargo suites, clippy -D warnings, XML schema validation) into CI release workflows, carrying both packages through multi-round PR review with CI green.",
     ],
-    technologies: ["Rust", "Cargo", "Open-PSA MEF (XML)", "Jest", "Clippy", "CI/CD"],
     companyUrl: "https://openpra.org",
   },
   {
@@ -47,7 +45,6 @@ export const experiences: WorkExperienceItem[] = [
       "**Built the retrieval layer** (semantic chunking, Redis embedding cache, cosine-similarity confidence gate), reaching **85% extraction accuracy** in research-team review.",
       "**Saved the department 30 hours/week** by replacing manual lookup with instant querying over unstructured research data, instrumented with distributed tracing and structured logs.",
     ],
-    technologies: ["LangChain", "FAISS", "RAG", "FastAPI", "GCP", "Redis", "Distributed tracing"],
     companyUrl: "https://ncsu.edu",
   },
   {
@@ -63,7 +60,6 @@ export const experiences: WorkExperienceItem[] = [
       "**Shipped QR-code invoice payments in ERPNext** with full GST and Indian tax computation, end to end from QR generation to payment confirmation.",
       "**Onboarded 2 enterprise clients** end to end with custom module configuration, **cutting production downtime 30%** and **lifting CSAT 12%**.",
     ],
-    technologies: ["ERPNext", "QR payments", "GST compliance"],
     companyUrl: "https://www.resilient.tech/",
   },
 ];

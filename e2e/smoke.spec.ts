@@ -73,7 +73,7 @@ test("command palette opens with Ctrl+K, filters and closes", async ({ page }) =
 });
 
 const projectName = (page: Page, name: string) => page.locator("#projects").getByRole("button", { name, exact: true });
-const openStage = (page: Page) => page.locator("#projects [id^=project-]:not([hidden])");
+const openStage = (page: Page) => page.locator("#projects [id^=project-]");
 
 test("projects: one is always on stage, and pressing a name swaps it", async ({ page }) => {
   await page.goto("/");

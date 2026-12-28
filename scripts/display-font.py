@@ -22,6 +22,14 @@ WIDTHS = [50, 75, 100, 125, 150]
 MEASURED = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -.,:&+'/"
 
 font = instantiateVariableFont(TTFont(sys.argv[1]), {"wght": WEIGHT})
+
+# Halve the tail of the Q, which otherwise reads as an accent on the name below it.
+q = font["glyf"][font.getBestCmap()[ord("Q")]]
+for i, (x, y) in enumerate(q.coordinates):
+    if y < -20:
+        q.coordinates[i] = (x, round(y / 2))
+q.recalcBounds(font["glyf"])
+
 options = Options(flavor="woff2", layout_features=[], hinting=False)
 subset = Subsetter(options)
 subset.populate(unicodes=[*range(0x20, 0x7F), 0x2013, 0x2019])
