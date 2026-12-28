@@ -126,7 +126,7 @@ export const missionSystems: MissionSystem[] = [
     ],
     fixedMessage: "No evidence, no answer.",
     story:
-      "At Orris Care, Shram is building an AI clinical decision support system that returns evidence-backed answers at the point of care, now in beta with practicing clinicians.",
+      "At Orris Care, Shram helped build an AI clinical decision support system that returns evidence-backed answers at the point of care, in beta with practicing clinicians.",
     stats: [
       { value: "3", label: "engineers on the founding team" },
       { value: "Beta", label: "with practicing clinicians" },

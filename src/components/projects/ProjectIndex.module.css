@@ -1,0 +1,233 @@
+/* Projects index: every name fills the same measure (see lib/fitWidth.ts). Filled names run on this site,
+   outlined ones don't. The open project's colour runs from its name into the stage. */
+
+.index {
+  --ink: #0b0a10; /* text on the project colours, in both themes */
+  --inset: 0.625rem;
+  --ease: cubic-bezier(0.3, 0.7, 0.1, 1);
+  position: relative;
+  margin: 0 calc(var(--inset) * -1);
+  padding: 0;
+  list-style: none;
+  /* the component holds the pressed name in place itself */
+  overflow-anchor: none;
+}
+
+/* ---------- names ---------- */
+.name {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.3rem var(--inset);
+  cursor: pointer;
+  container-type: inline-size;
+  text-align: left;
+}
+.name span {
+  position: relative;
+  display: block;
+  /* the tracking after the last letter is not visible, so it does not count */
+  font-family: var(--font-display);
+  font-size: calc(100cqi / (var(--em) - 0.02));
+  font-variation-settings: "wdth" var(--wdth);
+  font-kerning: none;
+  font-weight: 850;
+  line-height: 0.72;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.name .outlined {
+  -webkit-text-fill-color: var(--background);
+  -webkit-text-stroke: 0.05em var(--foreground);
+  /* stroke first, then fill, so only the outer half shows and overlapping parts of a letter stay hidden */
+  paint-order: stroke fill;
+}
+@media (hover: hover) {
+  .item:not(.open) .name:hover span {
+    color: var(--primary);
+  }
+  .item:not(.open) .name:hover .outlined {
+    -webkit-text-stroke-color: var(--primary);
+  }
+}
+.name:focus-visible {
+  z-index: 2;
+  outline: 3px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.name::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.open .name::before {
+  transform: none;
+}
+.open .name span {
+  color: var(--ink);
+}
+.open .name .outlined {
+  -webkit-text-fill-color: var(--accent);
+  -webkit-text-stroke-color: var(--ink);
+}
+
+/* ---------- stage ---------- */
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.375rem var(--inset) 1.25rem;
+  background: var(--accent);
+  color: var(--ink);
+}
+.stage[hidden] {
+  display: none;
+}
+.picture {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--ink);
+}
+.picture img {
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.diagram img {
+  object-fit: contain;
+}
+.result {
+  max-width: 20ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.9vw, 2.5rem);
+  font-variation-settings: "wdth" 84;
+  font-weight: 850;
+  line-height: 1;
+  text-wrap: balance;
+}
+.about {
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.fullTitle {
+  font-weight: 700;
+}
+.foot {
+  display: grid;
+  gap: 1rem;
+}
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.125rem 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.facts dt {
+  font-weight: 700;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 2px solid var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.links .primary {
+  background: var(--ink);
+  color: #fff;
+}
+.links a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.links a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- wide: names left, stage right ---------- */
+@media (min-width: 1024px) {
+  .index {
+    --names: 46%;
+    --flow: 0.45s;
+    margin-right: 0;
+  }
+  /* what the new colour flows over */
+  .index::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 var(--names);
+    background: var(--previous);
+  }
+  .name {
+    width: var(--names);
+    padding-block: 0.4rem;
+    padding-right: 1.75rem;
+  }
+  .stage {
+    position: absolute;
+    inset: 0 0 0 var(--names);
+    gap: 1.125rem;
+    padding: 0 1.75rem 1.5rem;
+  }
+  /* The picture runs off the top and right edges and gives up its height first when the text is long. */
+  .picture {
+    flex: 0 1 auto;
+    min-height: 8rem;
+    margin-right: -1.75rem;
+  }
+  .foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 1.5rem;
+    margin-top: auto;
+  }
+
+  .index[data-moved] .open .name::before {
+    animation: bar 0.16s ease-in both;
+  }
+  .index[data-moved] .open .stage {
+    animation: flow var(--flow) 0.14s var(--ease) both;
+  }
+}
+
+@keyframes bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* From the open name's row at the left edge out to the whole stage. */
+@keyframes flow {
+  from {
+    clip-path: inset(
+      calc(var(--row) / var(--count) * 100%) 100% calc((var(--count) - 1 - var(--row)) / var(--count) * 100%) 0
+    );
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .index[data-moved] .open .name::before,
+  .index[data-moved] .open .stage {
+    animation: none;
+  }
+}

@@ -17,8 +17,8 @@ export default function AboutSection() {
               interface people actually use.
             </p>
             <p>
-              Today I’m one of three engineers on a founding-stage team at Orris Care, building an AI clinical decision
-              support system that is in beta with practicing clinicians. Before that I shipped a Rust model generator for
+              Most recently I was one of three engineers on a founding-stage team at Orris Care, building an AI clinical
+              decision support system in beta with practicing clinicians. Before that I shipped a Rust model generator for
               the open-source OpenPRA nuclear-safety platform, and built RAG research infrastructure at NC State that cut
               manual literature extraction by 60%.
             </p>

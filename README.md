@@ -10,7 +10,7 @@ It is one page (projects, experience, about, skills, contact) with live demos of
 
 - [Next.js 15](https://nextjs.org) (App Router) with React 19 and TypeScript
 - Tailwind CSS 4, with `next-themes` for light and dark mode
-- Framer Motion for small interactions; three.js through React Three Fiber for the starfield and the 3D project view, both loaded lazily
+- Framer Motion for small interactions; three.js through React Three Fiber for the starfield, loaded lazily
 - A Node.js API route (`/api/contact`) that sends contact-form mail through Nodemailer
 - Vitest for unit tests, Playwright for end-to-end tests, Lighthouse CI for performance, accessibility, best-practice and SEO budgets
 
@@ -48,10 +48,10 @@ CI (`.github/workflows/ci.yml`) runs all of these on every pull request and on p
 src/
   app/                 layout, home page, 404, OG image, robots, sitemap, /api/contact
   components/
-    sections/          Hero, Projects (grid and 3D), Experience, About, Skills, Contact
+    sections/          Hero, Projects, Experience, About, Skills, Contact
     site/              Nav and command palette
     game/              Mission Control
-    projects/, ui/     Project card and shared UI pieces
+    projects/, ui/     Projects index and shared UI pieces
     visuals/           Starfield and the astronaut guide
   lib/
     data/              Site content: projects, experience, education, skills
@@ -61,7 +61,9 @@ public/
 e2e/                   Playwright tests
 ```
 
-Most content changes are edits to `src/lib/data/*`. A project with `featured: true` in `src/lib/data/projects.ts` shows in the first row of the grid.
+Most content changes are edits to `src/lib/data/*`. In `src/lib/data/projects.ts`, a project whose `demoUrl` starts with `/` runs on this site, so its name is filled and listed first; `featured: true` moves a project to the front of its half, and `name` gives the index a shorter name than the title.
+
+Every project name is set to the same width using the width axis of [Anybody](https://github.com/Etcetera-Type-Co/Anybody) (OFL). `src/lib/fitWidth.ts` works out the value for each name at build time from the letter widths in `src/lib/typeMetrics.json`; `scripts/display-font.py` rebuilds the font subset and that file. In `src/lib/data/experience.ts`, `**double asterisks**` mark the part of a line to read first.
 
 ## Notes
 

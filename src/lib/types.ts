@@ -3,19 +3,21 @@
 export interface Project {
   id: number;
   title: string;
+  /** Short name set in the Projects index; defaults to the title. */
+  name?: string;
   description?: string;
   stack?: string[];
   repoUrl?: string;
   demoUrl?: string;
-  /** Picture shown in the open shelf window: a 960x600 screenshot or architecture diagram under /projects (diagrams come from scripts/architecture-diagrams.mjs). */
+  /** Picture shown when the project is open: a 960x600 screenshot or architecture diagram under /projects (diagrams come from scripts/architecture-diagrams.mjs). */
   image?: string;
-  /** Featured projects open first on the shelf. */
+  /** Featured projects lead their half of the index. */
   featured?: boolean;
-  /** Kind of work; picks the shelf filter and the generated cover pattern. */
+  /** Kind of work, listed with the project's details. */
   category: ProjectCategory;
-  /** One-line headline result shown beside the description. */
+  /** One-line key result, set large. */
   highlight: string;
-  /** Accent colour (hex) for the project's cover and highlights. */
+  /** Colour (hex) that fills the stage when the project is open. Near-black text sits on it, so keep it light. */
   accent: string;
 }
 
@@ -35,10 +37,9 @@ export interface WorkExperienceItem {
   endDate?: string;  // YYYY-MM (optional when current=true)
   current: boolean;
   description: string;
+  /** One per line of work. `**double asterisks**` mark the part to read first. */
   achievements: string[];
   technologies: string[];
-  /** Big-number tiles shown above the bullets (values come from the bullets themselves). */
-  highlights?: { value: string; label: string }[];
   companyUrl?: string;
 }
 

@@ -50,6 +50,7 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Voice Tutor: Whiteboard Interviewer",
+    name: "Voice Tutor",
     category: "Voice AI",
     highlight: "Scored on 4 rubrics, hints checked by a second model",
     accent: "#34d399",
@@ -62,6 +63,7 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Job Search Pipeline",
+    name: "Job Search",
     category: "Agents",
     highlight: "200+ company job boards scanned",
     accent: "#60a5fa",
@@ -84,6 +86,7 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Vital View: Your AI Copilot for Doctors",
+    name: "Vital View",
     category: "Voice AI",
     highlight: "Voice-first clinical briefings",
     accent: "#fb7185",
@@ -115,6 +118,7 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "E-Learning Course Management System",
+    name: "E-Learning CMS",
     category: "Full-stack",
     highlight: "100+ users supported",
     accent: "#e879f9",
@@ -125,6 +129,7 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Redesigning Residual Connections",
+    name: "Residual Connections",
     category: "ML research",
     highlight: "20% faster training",
     accent: "#818cf8",
@@ -143,6 +148,7 @@ const rawProjects: Omit<Project, "id">[] = [
   },
   {
     title: "Movie Recommendation System",
+    name: "Movie Recommendations",
     category: "ML research",
     highlight: "+18% recommendation precision",
     accent: "#c4b5fd",

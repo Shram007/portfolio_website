@@ -1,6 +1,6 @@
-import { expect, test, type ConsoleMessage } from "@playwright/test";
+import { expect, test, type ConsoleMessage, type Page } from "@playwright/test";
 
-function trackConsoleErrors(page: import("@playwright/test").Page) {
+function trackConsoleErrors(page: Page) {
   const errors: string[] = [];
   page.on("console", (m: ConsoleMessage) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
@@ -72,64 +72,80 @@ test("command palette opens with Ctrl+K, filters and closes", async ({ page }) =
   await expect(dialog).toBeHidden();
 });
 
-test("project shelf opens a project, filters by kind and steps with the keyboard", async ({ page }) => {
+const projectName = (page: Page, name: string) => page.locator("#projects").getByRole("button", { name, exact: true });
+const openStage = (page: Page) => page.locator("#projects [id^=project-]:not([hidden])");
+
+test("projects: one is always on stage, and pressing a name swaps it", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  const spines = page.locator("[data-shelf-spine]");
-  const title = page.locator("#project-detail-title");
-  await expect(spines).toHaveCount(14);
-  await expect(title).toHaveText("ClinicFlow");
+  const names = page.locator("#projects button[aria-expanded]");
+  await expect(names).toHaveCount(14);
+  await expect(projectName(page, "Office Hub")).toHaveAttribute("aria-expanded", "true");
+  await expect(openStage(page).getByRole("link", { name: /open demo/i })).toHaveAttribute("href", "/demos/office-hub/index.html");
 
-  await spines.filter({ hasText: "Travel Agent Atlas" }).click();
-  await expect(title).toHaveText("Travel Agent Atlas");
-  await expect(page.locator("#project-detail").getByText("DeepSeek-R1", { exact: true })).toBeVisible();
+  await projectName(page, "Travel Agent Atlas").click();
+  await expect(openStage(page)).toHaveCount(1);
+  await expect(openStage(page)).toContainText("DeepSeek-R1");
   await expect(page.getByRole("img", { name: "Screenshot of Travel Agent Atlas" })).toBeVisible();
+  await expect(projectName(page, "Office Hub")).toHaveAttribute("aria-expanded", "false");
 
-  await page.getByRole("group", { name: /filter projects/i }).getByRole("button", { name: /ML research/ }).click();
-  await expect(spines).toHaveCount(3);
-  await expect(title).toHaveText("Redesigning Residual Connections");
-  await page.getByRole("button", { name: "Next project" }).click();
-  await expect(title).toHaveText("Traffic Sign Detection");
-
-  await spines.filter({ hasText: "Traffic Sign Detection" }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(title).toHaveText("Movie Recommendation System");
-  await expect(spines.filter({ hasText: "Movie Recommendation System" })).toBeFocused();
+  // beside the names there is no empty state
+  await projectName(page, "Travel Agent Atlas").click();
+  await expect(openStage(page)).toHaveCount(1);
 });
 
-test("featured projects lead the shelf", async ({ page }) => {
-  await page.goto("/");
-  const names = page.locator("[data-shelf-spine]");
-  await expect(names.nth(0)).toContainText("ClinicFlow");
-  await expect(names.nth(1)).toContainText("Office Hub");
-  await expect(names.nth(2)).toContainText("Voice Tutor: Whiteboard Interviewer");
-});
-
-test("experience: hover, keyboard and click focus a role", async ({ page }) => {
+test("projects: arrow keys move between names and Enter opens one", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  const tabs = page.getByRole("tab");
-  const panel = page.getByRole("tabpanel");
-  await expect(tabs).toHaveCount(4);
-  await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
-  await expect(panel).toContainText("Orris Care");
-
-  await tabs.nth(2).hover();
-  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
-  await expect(panel).toContainText("North Carolina State University");
-  await expect(panel.getByRole("list", { name: "Highlights" })).toContainText("60%");
-
-  await tabs.nth(2).focus();
+  await projectName(page, "Office Hub").focus();
   await page.keyboard.press("ArrowDown");
-  await expect(tabs.nth(3)).toHaveAttribute("aria-selected", "true");
-  await expect(panel).toContainText("Resilient Tech");
+  await expect(projectName(page, "Voice Tutor")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(openStage(page)).toContainText("Whiteboard Interviewer");
+  await page.keyboard.press("Tab");
+  await expect(openStage(page).getByRole("link", { name: /open demo/i })).toBeFocused();
+  await projectName(page, "Voice Tutor").press("End");
+  await expect(projectName(page, "Movie Recommendations")).toBeFocused();
+});
 
-  await tabs.nth(1).click();
-  await expect(panel).toContainText("OpenPRA");
+test("projects: every name ends on the same edge and nothing on stage is cut off", async ({ page }) => {
+  for (const width of [1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => document.fonts.ready);
+    const names = page.locator("#projects button[aria-expanded]");
+
+    const slack = await names.evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const text = document.createRange();
+        text.selectNodeContents(button.querySelector("span")!);
+        const padding = parseFloat(getComputedStyle(button).paddingRight);
+        return Math.round(button.getBoundingClientRect().right - padding - text.getBoundingClientRect().right);
+      })
+    );
+    for (const gap of slack) expect(Math.abs(gap), `gaps at ${width}px: ${slack}`).toBeLessThanOrEqual(3);
+
+    for (const name of await names.all()) {
+      await name.click();
+      const spill = await openStage(page).evaluate((stage) => stage.scrollHeight - stage.clientHeight);
+      expect(spill, `${await name.textContent()} at ${width}px`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+test("experience shows every role at once, with Orris Care in the past", async ({ page }) => {
+  await page.goto("/");
+  const roles = page.locator("[data-role]");
+  await expect(roles).toHaveCount(4);
+  await expect(roles.first()).toContainText("Orris Care");
+  await expect(roles.first()).toContainText("Jul 2026 – Dec 2026");
+  await expect(page.locator("#experience")).not.toContainText("Present");
+  await expect(page.locator("#home")).not.toContainText("Orris");
 });
 
 test.describe("Mission Control", () => {
-  const game = (page: import("@playwright/test").Page) => page.getByRole("dialog", { name: "Mission Control game" });
+  const game = (page: Page) => page.getByRole("dialog", { name: "Mission Control game" });
 
   test("console entry plays through to the report, with a wrong pick on the way", async ({ page }) => {
     const logs: string[] = [];
@@ -226,5 +242,20 @@ test.describe("mobile", () => {
     await expect(menu).toBeVisible();
     await menu.getByRole("link", { name: "Projects" }).click();
     await expect(menu).toBeHidden();
+  });
+
+  test("a pressed project name stays put while the one above it closes", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    const name = projectName(page, "ClinicFlow");
+    await name.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const top = () => name.evaluate((el) => el.getBoundingClientRect().top);
+    const before = await top();
+    await name.tap();
+    await expect(name).toHaveAttribute("aria-expanded", "true");
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(2);
+
+    await name.tap();
+    await expect(openStage(page)).toHaveCount(0);
   });
 });
