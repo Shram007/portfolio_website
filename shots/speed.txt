@@ -1,0 +1,32 @@
+{
+ "side": "before",
+ "performance": 0.99,
+ "accessibility": 0.97,
+ "best-practices": 0.96,
+ "seo": 1,
+ "first-contentful-paint": 1067.9315,
+ "largest-contentful-paint": 2117.9314999999997,
+ "total-blocking-time": 37.5,
+ "cumulative-layout-shift": 0,
+ "speed-index": 1067.9315,
+ "total-byte-weight": 465444,
+ "dom-size": 601,
+ "failed": [
+  "color-contrast: <span class=\"shrink-0 rounded-full border border-emerald-600/40 bg-emerald-500/10 px-2 …\">"
+ ]
+}
+{
+ "side": "after",
+ "performance": 0.99,
+ "accessibility": 1,
+ "best-practices": 0.96,
+ "seo": 1,
+ "first-contentful-paint": 1061.7559,
+ "largest-contentful-paint": 2258.194875,
+ "total-blocking-time": 37,
+ "cumulative-layout-shift": 0,
+ "speed-index": 1061.7559,
+ "total-byte-weight": 284657,
+ "dom-size": 507,
+ "failed": []
+}

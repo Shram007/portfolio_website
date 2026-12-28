@@ -1,2 +1,5 @@
 reduced motion: projects animations running = 0
+fall Watch Together {"n":78,"worst":33}
+fall ClinicFlow {"n":80,"worst":34}
+fall Travel Agent Atlas {"n":79,"worst":33}
 console errors: 0 []
