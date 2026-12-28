@@ -1,0 +1,300 @@
+/* ---------- one project over the whole screen ---------- */
+.stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: none;
+  color: #0b0a10;
+}
+.stage::backdrop {
+  background: none;
+}
+.stage:not(:has(canvas[data-live])) {
+  background: var(--color);
+}
+.coat {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.content {
+  position: relative;
+  max-width: 78rem;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: clamp(6.5rem, 17vh, 11rem) clamp(1.25rem, 4vw, 3rem) 3rem;
+  transition: opacity 0.2s, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-phase="pouring"] .content,
+[data-phase="closing"] .content {
+  opacity: 0;
+}
+[data-phase="pouring"] .content {
+  transform: translateY(-14px);
+}
+.bar {
+  position: absolute;
+  top: 1.25rem;
+  right: clamp(1.25rem, 4vw, 3rem);
+  display: flex;
+  gap: 0.5rem;
+}
+.bar button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: #0b0a10;
+  color: #fff;
+  cursor: pointer;
+}
+.bar svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.title {
+  font-family: var(--font-display);
+  font-weight: 850;
+  font-size: clamp(2.25rem, 7.2vw, 6.25rem);
+  font-variation-settings: "wdth" 92;
+  line-height: 0.9;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.columns {
+  display: grid;
+  gap: 2rem;
+  margin-top: clamp(1.25rem, 3vh, 2rem);
+}
+.words {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  max-width: 62ch;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.result {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.stack {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 2px solid #0b0a10;
+  border-radius: 1.375rem;
+  font-weight: 650;
+}
+.links a:first-child {
+  background: #0b0a10;
+  color: #fff;
+}
+.links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.stage :is(a, button):focus-visible {
+  outline: 3px solid #0b0a10;
+  outline-offset: 3px;
+}
+.picture {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  align-self: start;
+  overflow: hidden;
+  border-radius: 6px;
+  margin: 0.5rem 1rem 1rem;
+}
+.picture img {
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.picture[data-diagram] {
+  background: #0b0a10;
+}
+.picture[data-diagram] img {
+  object-fit: contain;
+}
+@media (min-width: 900px) {
+  .columns {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 3.5rem;
+  }
+}
+
+/* ---------- shared ---------- */
+.still {
+  pointer-events: none;
+}
+
+/* ---------- idea 1: it oozes from the top of the screen ---------- */
+.ooze {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  width: 100%;
+  height: 46vh;
+  pointer-events: none;
+}
+.names {
+  display: grid;
+  column-gap: 3rem;
+}
+@media (min-width: 800px) {
+  .names {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(7, auto);
+    grid-auto-flow: column;
+  }
+}
+.names button {
+  display: block;
+  width: 100%;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  cursor: pointer;
+}
+.names span {
+  display: block;
+}
+.names span:first-child {
+  font-family: var(--font-display);
+  font-weight: 850;
+  font-size: clamp(1.5rem, 2.7vw, 2.5rem);
+  font-variation-settings: "wdth" 84;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.names span:last-child {
+  margin-top: 0.3rem;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+}
+.names button:focus-visible,
+.drops button:focus-visible,
+.picks button:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- idea 2: a drop for each project ---------- */
+.drops {
+  position: relative;
+}
+.drops canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.drops button {
+  position: absolute;
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+.drops button span {
+  position: absolute;
+  inset: auto -1.75rem 0;
+  height: 2.6em;
+}
+
+/* ---------- idea 3: the name is made of it ---------- */
+.word {
+  position: relative;
+  height: clamp(20rem, 50vh, 30rem);
+}
+.word canvas {
+  position: absolute;
+  inset: -4rem 0 -9rem;
+  width: 100%;
+  height: calc(100% + 13rem);
+  pointer-events: none;
+}
+.word button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.picks {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.5rem;
+}
+.picks button {
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border-radius: 1.375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.picks button[aria-current] {
+  background: var(--pick);
+  color: #0b0a10;
+}
+
+/* ---------- switcher for the preview ---------- */
+.switch {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 40;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  transform: translateX(-50%);
+  border-radius: 2rem;
+  background: #0b0a10;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.switch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 2rem;
+}
+.switch a[aria-current] {
+  background: #fff;
+  color: #0b0a10;
+}
+@media (prefers-reduced-motion: reduce) {
+  .content {
+    transition: none;
+  }
+}
