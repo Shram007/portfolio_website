@@ -72,7 +72,17 @@ for (const demo of ["office-hub", "voice-tutor", "job-search", "watch-together"]
     const p = await ctx.newPage(); const outside = new Set();
     p.on("console", (m) => ["error", "warning"].includes(m.type()) && console.log("demo", demo, m.type(), m.text().slice(0, 160)));
     p.on("request", (r) => { if (!/^(http:\/\/localhost:3201|data:|blob:)/.test(r.url())) outside.add(r.url().slice(0, 80)); });
-    await p.goto(`http://localhost:3201/demos/${demo}/index.html`); await p.waitForTimeout(3500);
+    p.on("response", (r) => r.status() >= 400 && console.log("demo", demo, r.status(), r.url()));
+    await p.goto(`http://localhost:3201/demos/${demo}/index.html`); await p.waitForTimeout(1500);
+    if (demo === "watch-together") {
+      await p.locator("#name").fill("Visitor"); await p.getByRole("button", { name: "Join room" }).click(); await p.waitForTimeout(5000);
+    }
+    const hide = p.getByRole("button", { name: "Hide", exact: true }).first();
+    if (["office-hub", "voice-tutor"].includes(demo) && (await hide.isVisible())) await hide.click();
+    if (demo === "voice-tutor" && scheme === "light") { // the made-up interview under way
+      await p.getByRole("button", { name: "Start interview" }).first().click().catch(() => {}); await p.waitForTimeout(6000);
+    }
+    await p.waitForTimeout(1500);
     await p.screenshot({ path: `${out}/demo-${demo}-${scheme}.png` });
     if (scheme === "light") { await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(600); await p.screenshot({ path: `${out}/demo-${demo}-phone.png` }); }
     console.log("demo", demo, scheme, "outside requests:", [...outside]);
