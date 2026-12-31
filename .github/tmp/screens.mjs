@@ -1,4 +1,4 @@
-import { chromium } from "@playwright/test"; 
+import { chromium } from "@playwright/test";  
 const [, , out, part] = process.argv;
 const browser = await chromium.launch({ channel: "chrome" });
 const page = async (o) => { const c = await browser.newContext(o); const p = await c.newPage(); p.on("console", (m) => m.type() === "error" && console.log(part, m.text().slice(0, 200))); p.on("pageerror", (e) => console.log(part, e.message)); return p; };
