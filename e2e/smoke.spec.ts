@@ -1,6 +1,6 @@
-import { expect, test, type ConsoleMessage } from "@playwright/test";
+import { expect, test, type ConsoleMessage, type Page } from "@playwright/test";
 
-function trackConsoleErrors(page: import("@playwright/test").Page) {
+function trackConsoleErrors(page: Page) {
   const errors: string[] = [];
   page.on("console", (m: ConsoleMessage) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
@@ -42,7 +42,9 @@ test("only the Voice Tutor demo may use the mic", async ({ request }) => {
   const res = await request.get("/demos/voice-tutor/index.html");
   expect(res.status()).toBe(200);
   expect(res.headers()["permissions-policy"]).toContain("microphone=(self)");
-  expect(res.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+  // the Projects section runs the demos in the page, so this site may frame them and nobody else
+  expect(res.headers()["content-security-policy"]).toContain("frame-ancestors 'self'");
+  expect(res.headers()["x-frame-options"]).toBe("SAMEORIGIN");
 });
 
 test("unknown routes show the 404 page", async ({ page }) => {
@@ -72,64 +74,79 @@ test("command palette opens with Ctrl+K, filters and closes", async ({ page }) =
   await expect(dialog).toBeHidden();
 });
 
-test("project shelf opens a project, filters by kind and steps with the keyboard", async ({ page }) => {
+const projects = (page: Page) => page.locator("#projects");
+
+test("projects: an app runs in place, one at a time, and closes again", async ({ page }) => {
+  const errors = trackConsoleErrors(page);
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  const spines = page.locator("[data-shelf-spine]");
-  const title = page.locator("#project-detail-title");
-  await expect(spines).toHaveCount(14);
-  await expect(title).toHaveText("ClinicFlow");
+  await expect(projects(page).locator("iframe")).toHaveCount(0);
 
-  await spines.filter({ hasText: "Travel Agent Atlas" }).click();
-  await expect(title).toHaveText("Travel Agent Atlas");
-  await expect(page.locator("#project-detail").getByText("DeepSeek-R1", { exact: true })).toBeVisible();
-  await expect(page.getByRole("img", { name: "Screenshot of Travel Agent Atlas" })).toBeVisible();
+  const start = projects(page).getByRole("button", { name: "Use Job Search here" });
+  await start.click();
+  const jobs = page.frameLocator('iframe[title^="Job Search"]');
+  await expect(jobs.getByRole("heading", { name: "Job search pipeline" })).toBeVisible();
+  // the app itself answers, not its picture
+  await jobs.getByRole("button", { name: "15 min" }).click();
 
-  await page.getByRole("group", { name: /filter projects/i }).getByRole("button", { name: /ML research/ }).click();
-  await expect(spines).toHaveCount(3);
-  await expect(title).toHaveText("Redesigning Residual Connections");
-  await page.getByRole("button", { name: "Next project" }).click();
-  await expect(title).toHaveText("Traffic Sign Detection");
+  await projects(page).getByRole("button", { name: "Use Office Hub here" }).click();
+  await expect(projects(page).locator("iframe")).toHaveCount(1);
+  await expect(page.frameLocator('iframe[title^="Office Hub"]').getByText(/^Say anything/)).toBeVisible();
 
-  await spines.filter({ hasText: "Traffic Sign Detection" }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(title).toHaveText("Movie Recommendation System");
-  await expect(spines.filter({ hasText: "Movie Recommendation System" })).toBeFocused();
+  await projects(page).getByRole("button", { name: "Close Office Hub" }).click();
+  await expect(projects(page).locator("iframe")).toHaveCount(0);
+  await expect(projects(page).getByRole("button", { name: "Use Office Hub here" })).toBeFocused();
+  expect(errors).toEqual([]);
 });
 
-test("featured projects lead the shelf", async ({ page }) => {
-  await page.goto("/");
-  const names = page.locator("[data-shelf-spine]");
-  await expect(names.nth(0)).toContainText("ClinicFlow");
-  await expect(names.nth(1)).toContainText("Office Hub");
-  await expect(names.nth(2)).toContainText("Voice Tutor: Whiteboard Interviewer");
+test("projects: a running app is all in view under the bar", async ({ page }) => {
+  for (const [width, height] of [[1280, 720], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await projects(page).getByRole("button", { name: "Use Voice Tutor here" }).click();
+    const app = projects(page).locator("iframe");
+    const close = projects(page).getByRole("button", { name: "Close Voice Tutor" });
+    await expect.poll(async () => {
+      const [appBox, closeBox] = [(await app.boundingBox())!, (await close.boundingBox())!];
+      return appBox.y >= 64 && closeBox.y + closeBox.height <= height;
+    }, { message: `${width}x${height}` }).toBe(true);
+  }
 });
 
-test("experience: hover, keyboard and click focus a role", async ({ page }) => {
+test("projects: the rest open to their details, with links beside them", async ({ page }) => {
   await page.goto("/");
-  await page.waitForLoadState("networkidle");
-  const tabs = page.getByRole("tab");
-  const panel = page.getByRole("tabpanel");
-  await expect(tabs).toHaveCount(4);
-  await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
-  await expect(panel).toContainText("Orris Care");
+  const atlas = projects(page).locator("details", { hasText: "Travel Agent Atlas" });
+  await expect(atlas.getByText("Travel-planning agent")).toBeHidden();
+  await atlas.locator("summary").click();
+  await expect(atlas.getByText("Travel-planning agent")).toBeVisible();
+  await expect(atlas.getByRole("img", { name: "Screenshot of Travel Agent Atlas" })).toBeVisible();
+  await expect(projects(page).getByRole("link", { name: /open demo: clinicflow/i })).toHaveAttribute("href", "https://clinicflow-skeleton.vercel.app/");
+  await expect(projects(page).locator("h3, h4")).toHaveCount(15); // fourteen projects and "More projects"
+});
 
-  await tabs.nth(2).hover();
-  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
-  await expect(panel).toContainText("North Carolina State University");
-  await expect(panel.getByRole("list", { name: "Highlights" })).toContainText("60%");
+test("the demos on this site load without errors", async ({ page }) => {
+  for (const demo of ["office-hub", "voice-tutor", "job-search", "watch-together"]) {
+    const errors = trackConsoleErrors(page);
+    const res = await page.goto(`/demos/${demo}/index.html`);
+    expect(res?.status(), demo).toBe(200);
+    await page.waitForTimeout(800);
+    expect(errors, demo).toEqual([]);
+  }
+});
 
-  await tabs.nth(2).focus();
-  await page.keyboard.press("ArrowDown");
-  await expect(tabs.nth(3)).toHaveAttribute("aria-selected", "true");
-  await expect(panel).toContainText("Resilient Tech");
-
-  await tabs.nth(1).click();
-  await expect(panel).toContainText("OpenPRA");
+test("experience shows every role at once, with Orris Care in the past", async ({ page }) => {
+  await page.goto("/");
+  const roles = page.locator("[data-role]");
+  await expect(roles).toHaveCount(4);
+  await expect(roles.first()).toContainText("Orris Care");
+  await expect(roles.first()).toContainText("Jul 2026 – Aug 2026");
+  await expect(page.locator("#experience")).not.toContainText("Present");
+  await expect(page.locator("#home")).not.toContainText("Orris");
 });
 
 test.describe("Mission Control", () => {
-  const game = (page: import("@playwright/test").Page) => page.getByRole("dialog", { name: "Mission Control game" });
+  const game = (page: Page) => page.getByRole("dialog", { name: "Mission Control game" });
 
   test("console entry plays through to the report, with a wrong pick on the way", async ({ page }) => {
     const logs: string[] = [];
@@ -226,5 +243,12 @@ test.describe("mobile", () => {
     await expect(menu).toBeVisible();
     await menu.getByRole("link", { name: "Projects" }).click();
     await expect(menu).toBeHidden();
+  });
+
+  test("projects: apps open on a page of their own", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await expect(projects(page).getByRole("button", { name: /^Use / })).toHaveCount(0);
+    await expect(projects(page).getByRole("link", { name: /^Use Watch Together/ })).toHaveAttribute("href", "/demos/watch-together/index.html");
   });
 });

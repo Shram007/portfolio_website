@@ -3,7 +3,7 @@ import React from 'react';
 
 interface SectionHeaderProps {
   title: string;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   className?: string;
   titleId?: string;
 }

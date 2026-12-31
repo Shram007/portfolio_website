@@ -121,13 +121,26 @@ function renderCallEmpty() {
       : 'Start a call to see each other';
 }
 
+// Mic and camera are icon buttons: the label (for screen readers and the tooltip) says what a
+// click will do, and `off` draws the rose background and the slash.
+const TOGGLES = {
+  micBtn: { on: 'Mute', off: 'Unmute' },
+  camBtn: { on: 'Turn camera off', off: 'Turn camera on' },
+};
+function showToggle(id, enabled) {
+  const btn = $(id);
+  const label = enabled ? TOGGLES[id].on : TOGGLES[id].off;
+  btn.classList.toggle('off', !enabled);
+  btn.setAttribute('aria-pressed', String(!enabled));
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
+}
+
 function setCallUi(active) {
   $('callStart').hidden = active;
   for (const id of ['micBtn', 'camBtn', 'callEnd']) $(id).hidden = !active;
-  $('micBtn').textContent = 'Mute';
-  $('camBtn').textContent = 'Camera off';
-  $('micBtn').classList.remove('off');
-  $('camBtn').classList.remove('off');
+  showToggle('micBtn', true);
+  showToggle('camBtn', true);
 }
 
 $('callStart').onclick = async () => {
@@ -150,14 +163,13 @@ $('callStart').onclick = async () => {
   else ensurePc();
 };
 
-function toggleTracks(tracks, btn, onLabel, offLabel) {
+function toggleTracks(tracks, id) {
   const enable = !tracks[0]?.enabled;
   tracks.forEach((t) => (t.enabled = enable));
-  btn.textContent = enable ? onLabel : offLabel;
-  btn.classList.toggle('off', !enable);
+  showToggle(id, enable);
 }
-$('micBtn').onclick = () => toggleTracks(localStream.getAudioTracks(), $('micBtn'), 'Mute', 'Unmute');
-$('camBtn').onclick = () => toggleTracks(localStream.getVideoTracks(), $('camBtn'), 'Camera off', 'Camera on');
+$('micBtn').onclick = () => toggleTracks(localStream.getAudioTracks(), 'micBtn');
+$('camBtn').onclick = () => toggleTracks(localStream.getVideoTracks(), 'camBtn');
 
 $('callEnd').onclick = () => {
   if (!localStream) return;

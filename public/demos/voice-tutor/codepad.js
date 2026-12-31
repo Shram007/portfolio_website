@@ -30,6 +30,8 @@ window.CodePad = (() => {
         },
       });
       cm.on("change", onEdit);
+      // The code font can arrive after the first paint: measure again so the cursor lines up.
+      if (document.fonts) document.fonts.addEventListener("loadingdone", () => cm.refresh());
     } else {
       ta.classList.add("plain");
       ta.addEventListener("input", onEdit);
@@ -252,6 +254,7 @@ window.CodePad = (() => {
       return true;
     },
     code: () => getCode(),
+    refresh() { if (cm) cm.refresh(); },
     // What gets saved to the plan with the task.
     result() {
       if ($("code-panel").hidden) return null;

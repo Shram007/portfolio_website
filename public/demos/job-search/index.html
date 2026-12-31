@@ -5,6 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AF%3C/text%3E%3C/svg%3E">
 <title>Job Search Pipeline Demo</title>
 <script>try { var s = window['localStorage']; if (!s.getItem('jobdash_theme_v1')) s.setItem('jobdash_theme_v1', 'dark'); } catch (e) {}</script>
 <script>
@@ -160,6 +161,10 @@
   .next-btn.follow { background: #0f766e; border-color: #0f766e; }
   .next-btn[disabled] { opacity: .6; cursor: default; background: var(--cffffff); color: var(--c6b7280); border-color: var(--cd1d5db); }
   .more-btn { padding: 4px 8px; font-size: 14px; line-height: 1; border-radius: 6px; border: 1px solid var(--cd1d5db); background: var(--cffffff); cursor: pointer; margin-left: 4px; }
+  .doc-btn { display: inline-block; padding: 4px 7px; font-size: 12px; line-height: 1.2; border-radius: 6px; border: 1px solid var(--cd1d5db); background: var(--cffffff); color: var(--c2563eb); text-decoration: none; margin-left: 4px; vertical-align: middle; }
+  .doc-btn:hover { border-color: var(--c2563eb); }
+  .doc-btn.off { color: var(--c9ca3af); cursor: default; opacity: .6; }
+  .doc-btn.off:hover { border-color: var(--cd1d5db); }
   .row-menu { position: fixed; z-index: 2500; background: var(--cffffff); border: 1px solid var(--cd1d5db); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.15); padding: 4px; min-width: 190px; }
   .row-menu button { display: block; width: 100%; text-align: left; padding: 7px 10px; font-size: 13px; border: none; background: none; cursor: pointer; border-radius: 5px; color: inherit; }
   .row-menu button:hover { background: var(--cf3f4f6); }
@@ -901,6 +906,130 @@ html:root[data-theme] .job-table tbody tr:hover td, html:root[data-theme] .job-t
   .tb-finish { grid-template-columns: 44px 5px minmax(0, 1fr); column-gap: 12px; padding: 14px 18px 20px; }
   .main + .controls-secondary { padding: 16px 16px 32px; }
 }
+/* ══════════════════════════════════════════════════════════════════════════
+   Jobs first (2026-12-28). Same look, less above the first role: title, counts and
+   buttons share one row, the time question is one line, and every row action says
+   what it does. Later rules win, so this block only holds what changed.
+   ══════════════════════════════════════════════════════════════════════════ */
+html:root[data-theme] { --wrap: 1320px; }
+.header { padding-top: 16px; align-items: center; gap: 10px 28px; flex-wrap: wrap; }
+.header-left { flex: 0 1 auto; }
+.header-left h1 { font-size: 22px; line-height: 1.15; }
+.header-left p { margin-top: 2px; font-size: 12.5px; }
+.header-left .tb-status { margin: 0; }
+.tb-status:has(> :only-child:empty) { display: none !important; }
+.tb-more-list .last-updated { width: auto; padding: 6px 12px 4px; font-size: 12px; color: var(--text3); border-top: 1px solid var(--rule); }
+.header-right { flex: none; margin-left: auto; }
+.tb-more { position: relative; }
+.tb-more > summary { list-style: none; cursor: pointer; }
+.tb-more > summary::-webkit-details-marker { display: none; }
+.tb-more > summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 2px 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.tb-more-list { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 190px; padding: 6px; display: grid; gap: 2px;
+  background: var(--panel); border: 1px solid var(--rule2); border-radius: 14px; box-shadow: 0 12px 32px rgba(0, 0, 0, .18); }
+.tb-more-list .btn { border: 0; border-radius: 9px; text-align: left; justify-content: flex-start; padding: 8px 12px; color: var(--text); }
+
+.tb-band { max-width: none; margin: 0 0 0 auto; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 18px; }
+.tb-band .stat, .tb-band .stat[data-stage="all"] { flex-direction: row; align-items: baseline; gap: 5px; padding: 0; border: 0; font-size: 12.5px; }
+.tb-band .stat-count, .tb-band .stat[data-stage="all"] .stat-count { font-size: 19px; }
+.tb-band .stat { font-size: 12.5px; }
+.tb-strip { flex: 1 0 100%; height: 5px; }
+
+.main { padding-top: 14px; }
+.tabs { margin-bottom: 12px; }
+.today-panel { border-radius: 18px; margin-bottom: 26px; }
+.today-head { padding: 14px 24px 12px; gap: 8px; }
+.today-head .section-label { flex-basis: auto; font-size: 20px; margin: 0 8px 0 0; }
+.today-head [data-tmin] { font-size: 14px; padding: 6px 14px; }
+.tb-plan { order: 5; flex: 1 1 300px; margin: 0 0 0 8px; }
+.tb-plan-txt { font-size: 13.5px; }
+.tb-meter { flex: 0 1 120px; height: 6px; }
+.today-head #todayToggle { order: 6; }
+.today-group { padding: 10px 24px 2px 96px; }
+.today-row { padding: 0 24px; min-height: max(58px, calc(28px + var(--m, 0) * 1.7px)); }
+.today-rank { padding-top: 11px; }
+.today-row > div:not(.today-rank):not(.today-actions) { padding: 8px 0; }
+.today-meta { display: flex; flex-wrap: wrap; gap: 0 14px; height: 19px; line-height: 19px; overflow: hidden; white-space: normal; }
+.fact { white-space: nowrap; }
+.fact-ask { color: var(--lilac-ink); font-weight: 600; }
+.fact-ok { color: var(--tb-ok); font-weight: 600; }
+.fact-warn { color: var(--tb-warn); }
+.apply-go { min-width: 74px; }
+.apply-skip { align-items: center; gap: 5px; padding: 6px 9px; font-size: 12.5px; font-weight: 600; color: var(--text2); }
+.apply-skip.blank { visibility: hidden; width: 69px; }
+.apply-skip svg { flex: none; width: 14px; height: 14px; opacity: .75; }
+.tb-finish { padding: 10px 24px 16px; margin-top: 4px; }
+
+.title-cell, .date-cell { height: auto; }
+.title-cell { max-height: 38px; }
+.co-newest { white-space: nowrap; }
+
+/* All jobs: the buttons at the end of a row stay in view when a narrow window makes the
+   table scroll sideways. */
+.co-body .job-table { overflow: visible; }
+.job-table td.c-act { position: sticky; right: 0; background: var(--panel); opacity: 1; padding-left: 8px; }
+
+/* Pipeline: empty stages take the width of their heading, full ones lay cards side by side. */
+.pipe { grid-template-columns: var(--pipe-cols, repeat(5, minmax(170px, 1fr))); }
+.pipe-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; align-items: start; }
+.pipe-col { min-height: 0; }
+.pipe-col.empty .pipe-cards { display: none; }
+.pipe-col.empty h4 { color: var(--text3); font-weight: 600; white-space: nowrap; margin: 0; }
+.pipe-card { margin: 0; padding: 11px 13px; border-radius: 14px; }
+.pipe-card .pc-meta { margin: 2px 0 7px; }
+.pipe-more { margin-top: 12px; }
+
+@media (max-width: 760px) {
+  .header { flex-direction: row; align-items: center; padding: 12px 16px 0; gap: 8px 12px; }
+  .header-left { flex: 1 1 0; min-width: 0; }
+  .header-left h1 { font-size: 19px; }
+  #whoLine { display: none; }
+  .header-right { width: auto; flex-wrap: nowrap; }
+  .header-right .btn { padding: 6px 12px; }
+  .tb-band { order: 3; flex: 1 0 100%; margin: 0; padding: 0; gap: 4px 10px; }
+  .tb-band .stat, .tb-band .stat[data-stage] { padding: 0; gap: 3px; font-size: 11.5px; }
+  .tb-band .stat-count, .tb-band .stat[data-stage="all"] .stat-count { font-size: 15px; }
+  .main { padding: 10px 16px 32px; }
+  .tabs { margin-bottom: 10px; }
+  .today-head { padding: 12px 16px; gap: 6px; }
+  .today-head .section-label { font-size: 19px; flex-basis: 70%; }
+  .today-head [data-tmin] { font-size: 13.5px; padding: 6px 12px; }
+  .today-head #todayToggle { order: 0; }
+  .tb-plan { flex-basis: 100%; margin: 2px 0 0; }
+  .tb-plan-txt { font-size: 12.5px; }
+  .today-group { padding: 10px 16px 2px 70px; }
+  .today-row { grid-template-columns: 38px 5px minmax(0, 1fr); column-gap: 11px; padding: 0 16px; min-height: 0; }
+  .today-row > div:not(.today-rank):not(.today-actions) { padding: 9px 0 2px; }
+  .today-title { align-items: flex-start; }
+  .today-title-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .today-meta { height: auto; max-height: 38px; gap: 0 12px; }
+  .today-actions { flex-wrap: wrap; gap: 0; margin-left: -2px; padding-bottom: 8px; }
+  .apply-go { min-width: 0; padding: 6px 12px; margin-right: 3px; font-size: 12.5px; }
+  .apply-skip { padding: 8px 5px; font-size: 12px; }
+  .apply-skip svg, .apply-skip.blank { display: none; }
+  .tb-finish { padding: 10px 16px 14px; }
+
+  .pipe { grid-template-columns: minmax(0, 1fr); }
+  .pipe-col.empty { padding-top: 8px; }
+
+  #referralLabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .co-newest { display: none; }
+  /* A role in All jobs becomes a card instead of a table row three screens wide. */
+  .co-body .job-table, .co-body .job-table tbody { display: block; min-width: 0 !important; width: 100%; }
+  .co-body .job-table thead, .co-body .job-table colgroup { display: none; }
+  .co-body .job-table tr { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 5px 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--rule); }
+  .co-body .job-table tr:last-child { border-bottom: 0; }
+  .co-body .job-table td, .co-body .job-table td:last-child { display: block; height: auto; padding: 0; border: 0; background: none; }
+  .job-table td.c-sel { grid-area: 1 / 1; }
+  .job-table td.c-title { grid-area: 1 / 2 / auto / span 2; }
+  .job-table td.c-loc { grid-area: 2 / 2; min-width: 0; }
+  .job-table td.c-date { grid-area: 2 / 3; }
+  .job-table td.c-match { grid-area: 3 / 2; }
+  .job-table td.c-status { grid-area: 3 / 3; }
+  .job-table td.c-src { display: none !important; }
+  .job-table td.c-notes { grid-area: 4 / 2 / auto / span 2; }
+  .job-table td.c-act { grid-area: 5 / 2 / auto / span 2; position: static; }
+  .notes-input { border-color: var(--rule); }
+}
 </style>
 <link rel="stylesheet" href="./demo-files/demo.css">
 </head>
@@ -914,7 +1043,7 @@ html:root[data-theme] .job-table tbody tr:hover td, html:root[data-theme] .job-t
   <div class="header-right">
     <span class="last-updated" id="buildStatus" title="When this published page was last built. If this looks stale after a push, your browser likely served a cached copy — use Force Reload."></span>
     <span class="last-updated" id="scanStatus"></span>
-    <button class="btn btn-secondary theme-btn" id="themeBtn" onclick="cycleTheme()" title="Colour theme: Light, Dark, or Auto (follow your OS). Remembered in this browser.">☀ Light</button>
+    <button class="btn btn-secondary theme-btn" id="themeBtn" onclick="cycleTheme()" title="Colour theme: Light, Dark, or Auto (follow your OS). Remembered in this browser.">Theme: Light</button>
     <button class="btn btn-secondary" onclick="forceReload()" title="Bypass browser cache and re-fetch the latest published page">⟳ Force Reload</button>
     <button class="btn btn-secondary" onclick="setFilter('notafit', document.querySelector('[data-filter=notafit]'))" title="View removed jobs and export them for not-a-fit.json">🚫 Not a Fit</button>
     <button class="btn btn-primary" onclick="toggleAddForm()">+ Add Job</button>
@@ -949,7 +1078,7 @@ html:root[data-theme] .job-table tbody tr:hover td, html:root[data-theme] .job-t
     <option value="score">Match Score</option>
     <option value="match">Match Strength</option>
   </select>
-  <input type="text" class="search-input" id="searchInput" aria-label="Search jobs" placeholder="Search jobs..." oninput="renderJobs()">
+  <input type="text" class="search-input" id="searchInput" aria-label="Search jobs" placeholder="Search jobs..." oninput="renderJobsSoon()">
 </div>
 
 <div class="controls-secondary">
@@ -1087,7 +1216,7 @@ html:root[data-theme] .job-table tbody tr:hover td, html:root[data-theme] .job-t
     <div id="connectionsContainer">
       <div class="empty-state">
         <h3>No connections yet</h3>
-        <p>Run the job search pipeline to populate LinkedIn connections.</p>
+        <p>People to reach out to at your target companies show up here. Ask Claude to find contacts at a company and add them.</p>
       </div>
     </div>
   </div>
@@ -1150,49 +1279,49 @@ html:root[data-theme] .job-table tbody tr:hover td, html:root[data-theme] .job-t
 </div>
 
 <script src="./demo-files/demo-data.js"></script>
-<script src="./demo-files/demo.js?v=107fe02fda"></script>
+<script src="./demo-files/demo.js?v=b542fde6a4"></script>
 <script>
 const BUILD_TIME_MS = Date.now() - 3 * 3600 * 1000;
 
 const SEED_JOBS = [
-  {"title": "Software Engineer, New Grad", "company": "Acme Robotics", "location": "Remote (US)", "url": "https://jobs.ashbyhq.com/acmerobotics/6513270e-269e-0d37-f2a7-4de452e6b438", "match": "✅ Good", "source": "Ashby", "postedDate": "2026-11-23", "addedAt": "2026-11-23T14:00:00.000Z", "fit": 73, "fitNote": "missing: rust; asks 2+ yrs", "h1b": 95},
-  {"title": "Platform Engineer", "company": "Northwind AI", "location": "Austin, TX", "url": "https://jobs.ashbyhq.com/northwindai/36f675cc-81e7-4ef5-e8e2-5d940ed90475", "match": "🔥 Strong", "source": "Ashby", "postedDate": "2026-11-21", "addedAt": "2026-11-21T14:00:00.000Z", "fit": 80, "fitNote": "missing: terraform; asks 0+ yrs", "h1b": 38},
-  {"title": "Software Engineer, New Grad", "company": "Globex Cloud", "location": "San Francisco, CA", "url": "https://job-boards.greenhouse.io/globexcloud/jobs/4867017", "match": "✅ Good", "source": "Greenhouse API", "postedDate": "2026-10-21", "addedAt": "2026-10-21T14:00:00.000Z", "status": "applied", "statusAt": "2026-11-25T16:30:00.000Z", "notes": "", "fit": 70, "fitNote": "missing: postgresql; asks 2+ yrs", "h1b": 2300},
-  {"title": "Software Engineer", "company": "Initech Labs", "location": "San Francisco, CA", "url": "https://jobs.lever.co/initechlabs/93bd04cf-0fd6-30f1-f29d-0da9953f48f1", "match": "🔥 Strong", "source": "Lever", "postedDate": "2026-11-01", "addedAt": "2026-11-01T14:00:00.000Z", "fit": 75, "fitNote": "missing: rust; asks 2+ yrs", "h1b": 12},
-  {"title": "Software Engineer, New Grad", "company": "Umbrella Data", "location": "New York, NY", "url": "https://job-boards.greenhouse.io/umbrelladata/jobs/4151262", "match": "✅ Good", "source": "Greenhouse API", "postedDate": "2026-10-23", "addedAt": "2026-10-23T14:00:00.000Z", "status": "interview", "statusAt": "2026-11-21T16:30:00.000Z", "notes": "phone screen done", "fit": 75, "fitNote": "missing: react; asks 0+ yrs", "h1b": 410},
-  {"title": "Applied AI Engineer", "company": "Hooli Systems", "location": "New York, NY", "url": "https://hoolisystems.wd5.myworkdayjobs.com/en-US/careers/job/94e3bf91", "match": "🔥 Strong", "source": "Exa", "postedDate": "2026-10-17", "addedAt": "2026-10-17T14:00:00.000Z", "status": "applied", "statusAt": "2026-11-23T16:30:00.000Z", "notes": "", "fit": 81, "fitNote": "missing: rust; asks 2+ yrs", "h1b": 760},
-  {"title": "Forward Deployed Engineer", "company": "ExampleCorp", "location": "Austin, TX", "url": "https://careers.examplecorp.example.com/jobs/0f4205b4", "match": "🟡 Partial", "source": "Exa", "postedDate": "2026-11-13", "referral": true, "addedAt": "2026-11-13T14:00:00.000Z", "fit": 45, "fitNote": "missing: kubernetes; asks 2+ yrs", "h1b": 1840},
-  {"title": "Applied AI Engineer", "company": "Sample Inc", "location": "San Francisco, CA", "url": "https://careers.sampleinc.example.com/jobs/7403e430", "match": "✅ Good", "source": "Exa", "postedDate": "2026-11-07", "referral": true, "addedAt": "2026-11-07T14:00:00.000Z", "fit": 70, "fitNote": "missing: rag; asks 0+ yrs", "h1b": 620},
-  {"title": "Backend Engineer", "company": "Demo Labs", "location": "Austin, TX", "url": "https://jobs.lever.co/demolabs/4cdd2055-930d-6eaf-14f4-733f3e7d1bfb", "match": "🔥 Strong", "source": "Lever", "postedDate": "2026-10-26", "referral": true, "addedAt": "2026-10-26T14:00:00.000Z", "status": "rejected", "statusAt": "2026-11-11T16:30:00.000Z", "notes": "", "fit": 82, "fitNote": "missing: kubernetes; asks 2+ yrs", "h1b": 140},
-  {"title": "Backend Engineer", "company": "Stark Analytics", "location": "San Francisco, CA", "url": "https://jobs.ashbyhq.com/starkanalytics/830e07bc-1e39-8f10-12bd-4acefaecbd38", "match": "🟡 Partial", "source": "Ashby", "postedDate": "2026-11-16", "addedAt": "2026-11-16T14:00:00.000Z", "fit": 41, "fitNote": "missing: kubernetes; asks 0+ yrs", "h1b": 0},
-  {"title": "Software Engineer I", "company": "Acme Robotics", "location": "New York, NY", "url": "https://jobs.ashbyhq.com/acmerobotics/ab1031d0-f646-e1f4-0a09-7c976bf46c69", "match": "✅ Good", "source": "Ashby", "postedDate": "2026-10-22", "addedAt": "2026-10-22T14:00:00.000Z", "status": "oa", "statusAt": "2026-11-22T16:30:00.000Z", "notes": "OA due Friday", "fit": 62, "fitNote": "missing: typescript; asks 2+ yrs", "h1b": 95},
-  {"title": "Software Engineer, New Grad", "company": "Northwind AI", "location": "Remote (US)", "url": "https://jobs.ashbyhq.com/northwindai/9474031b-7f26-144b-9828-9fcd59a54a7b", "match": "🟡 Partial", "source": "Ashby", "postedDate": "2026-10-28", "addedAt": "2026-10-28T14:00:00.000Z", "fit": 40, "fitNote": "missing: aws; asks 1+ yrs", "h1b": 38},
-  {"title": "Software Engineer I", "company": "Globex Cloud", "location": "Austin, TX", "url": "https://job-boards.greenhouse.io/globexcloud/jobs/4063616", "match": "🔥 Strong", "source": "Greenhouse API", "postedDate": "2026-11-07", "addedAt": "2026-11-07T14:00:00.000Z", "fit": 84, "fitNote": "missing: node.js; asks 0+ yrs", "h1b": 2300},
-  {"title": "Backend Engineer", "company": "Initech Labs", "location": "San Francisco, CA", "url": "https://jobs.lever.co/initechlabs/58d5563d-ab2c-d31e-e315-128862c33a4f", "match": "✅ Good", "source": "Lever", "postedDate": "2026-10-28", "addedAt": "2026-10-28T14:00:00.000Z", "fit": 63, "fitNote": "missing: fastapi; asks 1+ yrs", "h1b": 12},
-  {"title": "Applied AI Engineer", "company": "Umbrella Data", "location": "Austin, TX", "url": "https://job-boards.greenhouse.io/umbrelladata/jobs/4301394", "match": "✅ Good", "source": "Greenhouse API", "postedDate": "2026-11-18", "addedAt": "2026-11-18T14:00:00.000Z", "fit": 61, "fitNote": "missing: aws; asks 0+ yrs", "h1b": 410},
-  {"title": "Machine Learning Engineer", "company": "Hooli Systems", "location": "New York, NY", "url": "https://hoolisystems.wd5.myworkdayjobs.com/en-US/careers/job/2a96fb1a", "match": "🟡 Partial", "source": "Exa", "postedDate": "2026-11-01", "addedAt": "2026-11-01T14:00:00.000Z", "fit": 58, "fitNote": "missing: redis; asks 1+ yrs", "h1b": 760},
-  {"title": "Backend Engineer", "company": "ExampleCorp", "location": "Austin, TX", "url": "https://careers.examplecorp.example.com/jobs/8cdb305f", "match": "🟡 Partial", "source": "Exa", "postedDate": "2026-10-31", "referral": true, "addedAt": "2026-10-31T14:00:00.000Z", "fit": 46, "fitNote": "missing: kubernetes; asks 0+ yrs", "h1b": 1840},
-  {"title": "Software Engineer", "company": "Sample Inc", "location": "Austin, TX", "url": "https://careers.sampleinc.example.com/jobs/26bb7dbd", "match": "🟡 Partial", "source": "Exa", "postedDate": "2026-11-12", "referral": true, "addedAt": "2026-11-12T14:00:00.000Z", "fit": 57, "fitNote": "missing: fastapi; asks 0+ yrs", "h1b": 620},
-  {"title": "Machine Learning Engineer", "company": "Demo Labs", "location": "New York, NY", "url": "https://jobs.lever.co/demolabs/010c4759-482c-9cbc-4343-5cc52eae05cf", "match": "✅ Good", "source": "Lever", "postedDate": "2026-10-31", "referral": true, "addedAt": "2026-10-31T14:00:00.000Z", "fit": 64, "fitNote": "missing: node.js; asks 1+ yrs", "h1b": 140},
-  {"title": "Software Engineer I", "company": "Stark Analytics", "location": "Remote (US)", "url": "https://jobs.ashbyhq.com/starkanalytics/b0c4312d-2020-3626-f3fe-39c0519088f5", "match": "✅ Good", "source": "Ashby", "postedDate": "2026-10-25", "addedAt": "2026-10-25T14:00:00.000Z", "status": "rejected", "statusAt": "2026-11-17T16:30:00.000Z", "notes": "", "fit": 58, "fitNote": "missing: aws; asks 0+ yrs", "h1b": 0},
-  {"title": "Platform Engineer", "company": "Acme Robotics", "location": "Austin, TX", "url": "https://jobs.ashbyhq.com/acmerobotics/dfe01893-f3ae-d0b6-c7ac-1491def88334", "match": "✅ Good", "source": "Ashby", "postedDate": "2026-10-22", "addedAt": "2026-10-22T14:00:00.000Z", "status": "oa", "statusAt": "2026-11-24T16:30:00.000Z", "notes": "", "fit": 75, "fitNote": "missing: sql; asks 0+ yrs", "h1b": 95},
-  {"title": "Software Engineer I", "company": "Initech Labs", "location": "Austin, TX", "url": "https://jobs.lever.co/initechlabs/068739fa-9d1d-e2a0-5d15-8a2ff2ee4e45", "match": "🔥 Strong", "source": "Lever", "postedDate": "2026-11-13", "addedAt": "2026-11-13T14:00:00.000Z", "fit": 92, "fitNote": "missing: postgresql; asks 0+ yrs", "h1b": 12},
-  {"title": "Software Engineer, New Grad", "company": "Hooli Systems", "location": "San Francisco, CA", "url": "https://hoolisystems.wd5.myworkdayjobs.com/en-US/careers/job/7afb2c68", "match": "🔥 Strong", "source": "Exa", "postedDate": "2026-11-07", "addedAt": "2026-11-07T14:00:00.000Z", "fit": 78, "fitNote": "missing: llm; asks 0+ yrs", "h1b": 760},
-  {"title": "Machine Learning Engineer", "company": "ExampleCorp", "location": "Remote (US)", "url": "https://careers.examplecorp.example.com/jobs/7a86f7a2", "match": "🔥 Strong", "source": "Exa", "postedDate": "2026-11-16", "referral": true, "addedAt": "2026-11-16T14:00:00.000Z", "fit": 91, "fitNote": "missing: redis; asks 2+ yrs", "h1b": 1840},
-  {"title": "Applied AI Engineer", "company": "Stark Analytics", "location": "San Francisco, CA", "url": "https://jobs.ashbyhq.com/starkanalytics/c7702420-8aa4-248c-8857-f9a43908f227", "match": "🟡 Partial", "source": "Ashby", "postedDate": "2026-11-05", "addedAt": "2026-11-05T14:00:00.000Z", "fit": 39, "fitNote": "missing: fastapi; asks 2+ yrs", "h1b": 0},
-  {"title": "Machine Learning Engineer", "company": "Acme Robotics", "location": "Austin, TX", "url": "https://jobs.ashbyhq.com/acmerobotics/cda6c6fd-bd68-5167-6693-4036d17e4497", "match": "✅ Good", "source": "Ashby", "postedDate": "2026-11-14", "addedAt": "2026-11-14T14:00:00.000Z", "fit": 63, "fitNote": "missing: redis; asks 2+ yrs", "h1b": 95},
-  {"title": "Full Stack Engineer", "company": "Northwind AI", "location": "San Francisco, CA", "url": "https://jobs.ashbyhq.com/northwindai/ca44eb86-0726-e25c-fd56-a926076b3e36", "match": "✅ Good", "source": "Ashby", "postedDate": "2026-10-27", "addedAt": "2026-10-27T14:00:00.000Z", "fit": 65, "fitNote": "missing: docker; asks 0+ yrs", "h1b": 38},
-  {"title": "Backend Engineer", "company": "Globex Cloud", "location": "Remote (US)", "url": "https://job-boards.greenhouse.io/globexcloud/jobs/4982537", "match": "🔥 Strong", "source": "Greenhouse API", "postedDate": "2026-11-04", "addedAt": "2026-11-04T14:00:00.000Z", "fit": 78, "fitNote": "missing: react; asks 0+ yrs", "h1b": 2300},
-  {"title": "Platform Engineer", "company": "Umbrella Data", "location": "San Francisco, CA", "url": "https://job-boards.greenhouse.io/umbrelladata/jobs/4088896", "match": "✅ Good", "source": "Greenhouse API", "postedDate": "2026-11-19", "addedAt": "2026-11-19T14:00:00.000Z", "fit": 58, "fitNote": "missing: go; asks 0+ yrs", "h1b": 410},
-  {"title": "Platform Engineer", "company": "Hooli Systems", "location": "Austin, TX", "url": "https://hoolisystems.wd5.myworkdayjobs.com/en-US/careers/job/a2c68e45", "match": "✅ Good", "source": "Exa", "postedDate": "2026-11-21", "addedAt": "2026-11-21T14:00:00.000Z", "fit": 61, "fitNote": "missing: sql; asks 0+ yrs", "h1b": 760},
-  {"title": "Software Engineer", "company": "ExampleCorp", "location": "San Francisco, CA", "url": "https://careers.examplecorp.example.com/jobs/28aaca51", "match": "✅ Good", "source": "Exa", "postedDate": "2026-11-18", "referral": true, "addedAt": "2026-11-18T14:00:00.000Z", "fit": 67, "fitNote": "missing: rust; asks 2+ yrs", "h1b": 1840},
-  {"title": "Forward Deployed Engineer", "company": "Sample Inc", "location": "New York, NY", "url": "https://careers.sampleinc.example.com/jobs/256badf9", "match": "🔥 Strong", "source": "Exa", "postedDate": "2026-10-19", "referral": true, "addedAt": "2026-10-19T14:00:00.000Z", "status": "applied", "statusAt": "2026-11-14T16:30:00.000Z", "notes": "", "fit": 90, "fitNote": "missing: typescript; asks 1+ yrs", "h1b": 620},
-  {"title": "Full Stack Engineer", "company": "Stark Analytics", "location": "San Francisco, CA", "url": "https://jobs.ashbyhq.com/starkanalytics/dfb85c0d-d37e-e915-31de-c4f4df2a8b79", "match": "🔥 Strong", "source": "Ashby", "postedDate": "2026-11-25", "addedAt": "2026-11-25T14:00:00.000Z", "fit": 85, "fitNote": "missing: typescript; asks 2+ yrs", "h1b": 0},
-  {"title": "Machine Learning Engineer", "company": "Northwind AI", "location": "Austin, TX", "url": "https://jobs.ashbyhq.com/northwindai/754a09cd-e5cf-edfa-5a91-96f0bd6b881a", "match": "🟡 Partial", "source": "Ashby", "postedDate": "2026-10-20", "addedAt": "2026-10-20T14:00:00.000Z", "status": "applied", "statusAt": "2026-11-20T16:30:00.000Z", "notes": "", "fit": 40, "fitNote": "missing: kubernetes; asks 0+ yrs", "h1b": 38},
-  {"title": "Machine Learning Engineer", "company": "Globex Cloud", "location": "Remote (US)", "url": "https://job-boards.greenhouse.io/globexcloud/jobs/4159211", "match": "🟡 Partial", "source": "Greenhouse API", "postedDate": "2026-10-24", "addedAt": "2026-10-24T14:00:00.000Z", "status": "interview", "statusAt": "2026-11-25T16:30:00.000Z", "notes": "", "fit": 55, "fitNote": "missing: sql; asks 2+ yrs", "h1b": 2300},
-  {"title": "Founding Engineer", "company": "Initech Labs", "location": "San Francisco, CA", "url": "https://jobs.lever.co/initechlabs/0101b811-9bca-3cb7-2ee0-289dc6c91b92", "match": "✅ Good", "source": "Lever", "postedDate": "2026-11-17", "addedAt": "2026-11-17T14:00:00.000Z", "fit": 66, "fitNote": "missing: react; asks 0+ yrs", "h1b": 12},
-  {"title": "Machine Learning Engineer", "company": "Umbrella Data", "location": "Austin, TX", "url": "https://job-boards.greenhouse.io/umbrelladata/jobs/4341817", "match": "🟡 Partial", "source": "Greenhouse API", "postedDate": "2026-10-24", "addedAt": "2026-10-24T14:00:00.000Z", "status": "offer", "statusAt": "2026-11-24T16:30:00.000Z", "notes": "", "fit": 53, "fitNote": "missing: python; asks 1+ yrs", "h1b": 410},
-  {"title": "Full Stack Engineer", "company": "Hooli Systems", "location": "Remote (US)", "url": "https://hoolisystems.wd5.myworkdayjobs.com/en-US/careers/job/0e8bec94", "match": "🟡 Partial", "source": "Exa", "postedDate": "2026-11-14", "addedAt": "2026-11-14T14:00:00.000Z", "fit": 38, "fitNote": "missing: react; asks 2+ yrs", "h1b": 760}
+  {"title": "Software Engineer, New Grad", "company": "Acme Robotics", "location": "Remote (US)", "url": "https://jobs.ashbyhq.com/acmerobotics/6513270e-269e-0d37-f2a7-4de452e6b438", "match": "✅ Good", "source": "Ashby", "postedDate": "2026-12-25", "statusAt": "2026-12-24", "addedAt": "2026-12-25T14:00:00.000Z", "fit": 73, "fitNote": "missing: rust; asks 2+ yrs", "h1b": 95},
+  {"title": "Platform Engineer", "company": "Northwind AI", "location": "Austin, TX", "url": "https://jobs.ashbyhq.com/northwindai/36f675cc-81e7-4ef5-e8e2-5d940ed90475", "match": "🔥 Strong", "source": "Ashby", "postedDate": "2026-12-23", "statusAt": "2026-12-15", "addedAt": "2026-12-23T14:00:00.000Z", "fit": 80, "fitNote": "missing: terraform; asks 0+ yrs", "h1b": 38},
+  {"title": "Software Engineer, New Grad", "company": "Globex Cloud", "location": "San Francisco, CA", "url": "https://job-boards.greenhouse.io/globexcloud/jobs/4867017", "match": "✅ Good", "source": "Greenhouse API", "postedDate": "2026-11-22", "addedAt": "2026-11-22T14:00:00.000Z", "status": "applied", "statusAt": "2026-12-27T16:30:00.000Z", "notes": "", "fit": 70, "fitNote": "missing: postgresql; asks 2+ yrs", "h1b": 2300},
+  {"title": "Software Engineer", "company": "Initech Labs", "location": "San Francisco, CA", "url": "https://jobs.lever.co/initechlabs/93bd04cf-0fd6-30f1-f29d-0da9953f48f1", "match": "🔥 Strong", "source": "Lever", "postedDate": "2026-12-03", "addedAt": "2026-12-03T14:00:00.000Z", "fit": 75, "fitNote": "missing: rust; asks 2+ yrs", "h1b": 12},
+  {"title": "Software Engineer, New Grad", "company": "Umbrella Data", "location": "New York, NY", "url": "https://job-boards.greenhouse.io/umbrelladata/jobs/4151262", "match": "✅ Good", "source": "Greenhouse API", "postedDate": "2026-11-24", "addedAt": "2026-11-24T14:00:00.000Z", "status": "interview", "statusAt": "2026-12-23T16:30:00.000Z", "notes": "phone screen done", "fit": 75, "fitNote": "missing: react; asks 0+ yrs", "h1b": 410},
+  {"title": "Applied AI Engineer", "company": "Hooli Systems", "location": "New York, NY", "url": "https://hoolisystems.wd5.myworkdayjobs.com/en-US/careers/job/94e3bf91", "match": "🔥 Strong", "source": "Exa", "postedDate": "2026-11-18", "addedAt": "2026-11-18T14:00:00.000Z", "status": "applied", "statusAt": "2026-12-25T16:30:00.000Z", "notes": "", "fit": 81, "fitNote": "missing: rust; asks 2+ yrs", "h1b": 760},
+  {"title": "Forward Deployed Engineer", "company": "ExampleCorp", "location": "Austin, TX", "url": "https://careers.examplecorp.example.com/jobs/0f4205b4", "match": "🟡 Partial", "source": "Exa", "postedDate": "2026-12-15", "referral": true, "addedAt": "2026-12-15T14:00:00.000Z", "fit": 45, "fitNote": "missing: kubernetes; asks 2+ yrs", "h1b": 1840},
+  {"title": "Applied AI Engineer", "company": "Sample Inc", "location": "San Francisco, CA", "url": "https://careers.sampleinc.example.com/jobs/7403e430", "match": "✅ Good", "source": "Exa", "postedDate": "2026-12-09", "referral": true, "addedAt": "2026-12-09T14:00:00.000Z", "fit": 70, "fitNote": "missing: rag; asks 0+ yrs", "h1b": 620},
+  {"title": "Backend Engineer", "company": "Demo Labs", "location": "Austin, TX", "url": "https://jobs.lever.co/demolabs/4cdd2055-930d-6eaf-14f4-733f3e7d1bfb", "match": "🔥 Strong", "source": "Lever", "postedDate": "2026-11-27", "referral": true, "addedAt": "2026-11-27T14:00:00.000Z", "status": "rejected", "statusAt": "2026-12-13T16:30:00.000Z", "notes": "", "fit": 82, "fitNote": "missing: kubernetes; asks 2+ yrs", "h1b": 140},
+  {"title": "Backend Engineer", "company": "Stark Analytics", "location": "San Francisco, CA", "url": "https://jobs.ashbyhq.com/starkanalytics/830e07bc-1e39-8f10-12bd-4acefaecbd38", "match": "🟡 Partial", "source": "Ashby", "postedDate": "2026-12-18", "addedAt": "2026-12-18T14:00:00.000Z", "fit": 41, "fitNote": "missing: kubernetes; asks 0+ yrs", "h1b": 0},
+  {"title": "Software Engineer I", "company": "Acme Robotics", "location": "New York, NY", "url": "https://jobs.ashbyhq.com/acmerobotics/ab1031d0-f646-e1f4-0a09-7c976bf46c69", "match": "✅ Good", "source": "Ashby", "postedDate": "2026-11-23", "addedAt": "2026-11-23T14:00:00.000Z", "status": "oa", "statusAt": "2026-12-24T16:30:00.000Z", "notes": "OA due Friday", "fit": 62, "fitNote": "missing: typescript; asks 2+ yrs", "h1b": 95},
+  {"title": "Software Engineer, New Grad", "company": "Northwind AI", "location": "Remote (US)", "url": "https://jobs.ashbyhq.com/northwindai/9474031b-7f26-144b-9828-9fcd59a54a7b", "match": "🟡 Partial", "source": "Ashby", "postedDate": "2026-11-29", "addedAt": "2026-11-29T14:00:00.000Z", "fit": 40, "fitNote": "missing: aws; asks 1+ yrs", "h1b": 38},
+  {"title": "Software Engineer I", "company": "Globex Cloud", "location": "Austin, TX", "url": "https://job-boards.greenhouse.io/globexcloud/jobs/4063616", "match": "🔥 Strong", "source": "Greenhouse API", "postedDate": "2026-12-09", "addedAt": "2026-12-09T14:00:00.000Z", "fit": 84, "fitNote": "missing: node.js; asks 0+ yrs", "h1b": 2300},
+  {"title": "Backend Engineer", "company": "Initech Labs", "location": "San Francisco, CA", "url": "https://jobs.lever.co/initechlabs/58d5563d-ab2c-d31e-e315-128862c33a4f", "match": "✅ Good", "source": "Lever", "postedDate": "2026-11-29", "addedAt": "2026-11-29T14:00:00.000Z", "fit": 63, "fitNote": "missing: fastapi; asks 1+ yrs", "h1b": 12},
+  {"title": "Applied AI Engineer", "company": "Umbrella Data", "location": "Austin, TX", "url": "https://job-boards.greenhouse.io/umbrelladata/jobs/4301394", "match": "✅ Good", "source": "Greenhouse API", "postedDate": "2026-12-20", "addedAt": "2026-12-20T14:00:00.000Z", "fit": 61, "fitNote": "missing: aws; asks 0+ yrs", "h1b": 410},
+  {"title": "Machine Learning Engineer", "company": "Hooli Systems", "location": "New York, NY", "url": "https://hoolisystems.wd5.myworkdayjobs.com/en-US/careers/job/2a96fb1a", "match": "🟡 Partial", "source": "Exa", "postedDate": "2026-12-03", "addedAt": "2026-12-03T14:00:00.000Z", "fit": 58, "fitNote": "missing: redis; asks 1+ yrs", "h1b": 760},
+  {"title": "Backend Engineer", "company": "ExampleCorp", "location": "Austin, TX", "url": "https://careers.examplecorp.example.com/jobs/8cdb305f", "match": "🟡 Partial", "source": "Exa", "postedDate": "2026-12-02", "referral": true, "addedAt": "2026-12-02T14:00:00.000Z", "fit": 46, "fitNote": "missing: kubernetes; asks 0+ yrs", "h1b": 1840},
+  {"title": "Software Engineer", "company": "Sample Inc", "location": "Austin, TX", "url": "https://careers.sampleinc.example.com/jobs/26bb7dbd", "match": "🟡 Partial", "source": "Exa", "postedDate": "2026-12-14", "referral": true, "addedAt": "2026-12-14T14:00:00.000Z", "fit": 57, "fitNote": "missing: fastapi; asks 0+ yrs", "h1b": 620},
+  {"title": "Machine Learning Engineer", "company": "Demo Labs", "location": "New York, NY", "url": "https://jobs.lever.co/demolabs/010c4759-482c-9cbc-4343-5cc52eae05cf", "match": "✅ Good", "source": "Lever", "postedDate": "2026-12-02", "referral": true, "addedAt": "2026-12-02T14:00:00.000Z", "fit": 64, "fitNote": "missing: node.js; asks 1+ yrs", "h1b": 140},
+  {"title": "Software Engineer I", "company": "Stark Analytics", "location": "Remote (US)", "url": "https://jobs.ashbyhq.com/starkanalytics/b0c4312d-2020-3626-f3fe-39c0519088f5", "match": "✅ Good", "source": "Ashby", "postedDate": "2026-11-26", "addedAt": "2026-11-26T14:00:00.000Z", "status": "rejected", "statusAt": "2026-12-19T16:30:00.000Z", "notes": "", "fit": 58, "fitNote": "missing: aws; asks 0+ yrs", "h1b": 0},
+  {"title": "Platform Engineer", "company": "Acme Robotics", "location": "Austin, TX", "url": "https://jobs.ashbyhq.com/acmerobotics/dfe01893-f3ae-d0b6-c7ac-1491def88334", "match": "✅ Good", "source": "Ashby", "postedDate": "2026-11-23", "addedAt": "2026-11-23T14:00:00.000Z", "status": "oa", "statusAt": "2026-12-26T16:30:00.000Z", "notes": "", "fit": 75, "fitNote": "missing: sql; asks 0+ yrs", "h1b": 95},
+  {"title": "Software Engineer I", "company": "Initech Labs", "location": "Austin, TX", "url": "https://jobs.lever.co/initechlabs/068739fa-9d1d-e2a0-5d15-8a2ff2ee4e45", "match": "🔥 Strong", "source": "Lever", "postedDate": "2026-12-15", "addedAt": "2026-12-15T14:00:00.000Z", "fit": 92, "fitNote": "missing: postgresql; asks 0+ yrs", "h1b": 12},
+  {"title": "Software Engineer, New Grad", "company": "Hooli Systems", "location": "San Francisco, CA", "url": "https://hoolisystems.wd5.myworkdayjobs.com/en-US/careers/job/7afb2c68", "match": "🔥 Strong", "source": "Exa", "postedDate": "2026-12-09", "addedAt": "2026-12-09T14:00:00.000Z", "fit": 78, "fitNote": "missing: llm; asks 0+ yrs", "h1b": 760},
+  {"title": "Machine Learning Engineer", "company": "ExampleCorp", "location": "Remote (US)", "url": "https://careers.examplecorp.example.com/jobs/7a86f7a2", "match": "🔥 Strong", "source": "Exa", "postedDate": "2026-12-18", "referral": true, "addedAt": "2026-12-18T14:00:00.000Z", "fit": 91, "fitNote": "missing: redis; asks 2+ yrs", "h1b": 1840},
+  {"title": "Applied AI Engineer", "company": "Stark Analytics", "location": "San Francisco, CA", "url": "https://jobs.ashbyhq.com/starkanalytics/c7702420-8aa4-248c-8857-f9a43908f227", "match": "🟡 Partial", "source": "Ashby", "postedDate": "2026-12-07", "addedAt": "2026-12-07T14:00:00.000Z", "fit": 39, "fitNote": "missing: fastapi; asks 2+ yrs", "h1b": 0},
+  {"title": "Machine Learning Engineer", "company": "Acme Robotics", "location": "Austin, TX", "url": "https://jobs.ashbyhq.com/acmerobotics/cda6c6fd-bd68-5167-6693-4036d17e4497", "match": "✅ Good", "source": "Ashby", "postedDate": "2026-12-16", "addedAt": "2026-12-16T14:00:00.000Z", "fit": 63, "fitNote": "missing: redis; asks 2+ yrs", "h1b": 95},
+  {"title": "Full Stack Engineer", "company": "Northwind AI", "location": "San Francisco, CA", "url": "https://jobs.ashbyhq.com/northwindai/ca44eb86-0726-e25c-fd56-a926076b3e36", "match": "✅ Good", "source": "Ashby", "postedDate": "2026-11-28", "addedAt": "2026-11-28T14:00:00.000Z", "fit": 65, "fitNote": "missing: docker; asks 0+ yrs", "h1b": 38},
+  {"title": "Backend Engineer", "company": "Globex Cloud", "location": "Remote (US)", "url": "https://job-boards.greenhouse.io/globexcloud/jobs/4982537", "match": "🔥 Strong", "source": "Greenhouse API", "postedDate": "2026-12-06", "addedAt": "2026-12-06T14:00:00.000Z", "fit": 78, "fitNote": "missing: react; asks 0+ yrs", "h1b": 2300},
+  {"title": "Platform Engineer", "company": "Umbrella Data", "location": "San Francisco, CA", "url": "https://job-boards.greenhouse.io/umbrelladata/jobs/4088896", "match": "✅ Good", "source": "Greenhouse API", "postedDate": "2026-12-21", "addedAt": "2026-12-21T14:00:00.000Z", "fit": 58, "fitNote": "missing: go; asks 0+ yrs", "h1b": 410},
+  {"title": "Platform Engineer", "company": "Hooli Systems", "location": "Austin, TX", "url": "https://hoolisystems.wd5.myworkdayjobs.com/en-US/careers/job/a2c68e45", "match": "✅ Good", "source": "Exa", "postedDate": "2026-12-23", "addedAt": "2026-12-23T14:00:00.000Z", "fit": 61, "fitNote": "missing: sql; asks 0+ yrs", "h1b": 760},
+  {"title": "Software Engineer", "company": "ExampleCorp", "location": "San Francisco, CA", "url": "https://careers.examplecorp.example.com/jobs/28aaca51", "match": "✅ Good", "source": "Exa", "postedDate": "2026-12-20", "referral": true, "addedAt": "2026-12-20T14:00:00.000Z", "fit": 67, "fitNote": "missing: rust; asks 2+ yrs", "h1b": 1840},
+  {"title": "Forward Deployed Engineer", "company": "Sample Inc", "location": "New York, NY", "url": "https://careers.sampleinc.example.com/jobs/256badf9", "match": "🔥 Strong", "source": "Exa", "postedDate": "2026-11-20", "referral": true, "addedAt": "2026-11-20T14:00:00.000Z", "status": "applied", "statusAt": "2026-12-16T16:30:00.000Z", "notes": "", "fit": 90, "fitNote": "missing: typescript; asks 1+ yrs", "h1b": 620},
+  {"title": "Full Stack Engineer", "company": "Stark Analytics", "location": "San Francisco, CA", "url": "https://jobs.ashbyhq.com/starkanalytics/dfb85c0d-d37e-e915-31de-c4f4df2a8b79", "match": "🔥 Strong", "source": "Ashby", "postedDate": "2026-12-27", "addedAt": "2026-12-27T14:00:00.000Z", "fit": 85, "fitNote": "missing: typescript; asks 2+ yrs", "h1b": 0},
+  {"title": "Machine Learning Engineer", "company": "Northwind AI", "location": "Austin, TX", "url": "https://jobs.ashbyhq.com/northwindai/754a09cd-e5cf-edfa-5a91-96f0bd6b881a", "match": "🟡 Partial", "source": "Ashby", "postedDate": "2026-11-21", "addedAt": "2026-11-21T14:00:00.000Z", "status": "applied", "statusAt": "2026-12-22T16:30:00.000Z", "notes": "", "fit": 40, "fitNote": "missing: kubernetes; asks 0+ yrs", "h1b": 38},
+  {"title": "Machine Learning Engineer", "company": "Globex Cloud", "location": "Remote (US)", "url": "https://job-boards.greenhouse.io/globexcloud/jobs/4159211", "match": "🟡 Partial", "source": "Greenhouse API", "postedDate": "2026-11-25", "addedAt": "2026-11-25T14:00:00.000Z", "status": "interview", "statusAt": "2026-12-27T16:30:00.000Z", "notes": "", "fit": 55, "fitNote": "missing: sql; asks 2+ yrs", "h1b": 2300},
+  {"title": "Founding Engineer", "company": "Initech Labs", "location": "San Francisco, CA", "url": "https://jobs.lever.co/initechlabs/0101b811-9bca-3cb7-2ee0-289dc6c91b92", "match": "✅ Good", "source": "Lever", "postedDate": "2026-12-19", "addedAt": "2026-12-19T14:00:00.000Z", "fit": 66, "fitNote": "missing: react; asks 0+ yrs", "h1b": 12},
+  {"title": "Machine Learning Engineer", "company": "Umbrella Data", "location": "Austin, TX", "url": "https://job-boards.greenhouse.io/umbrelladata/jobs/4341817", "match": "🟡 Partial", "source": "Greenhouse API", "postedDate": "2026-11-25", "addedAt": "2026-11-25T14:00:00.000Z", "status": "offer", "statusAt": "2026-12-26T16:30:00.000Z", "notes": "", "fit": 53, "fitNote": "missing: python; asks 1+ yrs", "h1b": 410},
+  {"title": "Full Stack Engineer", "company": "Hooli Systems", "location": "Remote (US)", "url": "https://hoolisystems.wd5.myworkdayjobs.com/en-US/careers/job/0e8bec94", "match": "🟡 Partial", "source": "Exa", "postedDate": "2026-12-16", "addedAt": "2026-12-16T14:00:00.000Z", "fit": 38, "fitNote": "missing: react; asks 2+ yrs", "h1b": 760}
 ];
 
 const BOOT_PROFILE = (window.__BOOT__ && window.__BOOT__.profile) || {};
@@ -1222,7 +1351,8 @@ function syncEnabled() { return !!SYNC_URL && !!syncToken(); }
 const SYNC_BANNER_HIDDEN_KEY = 'jobdash_syncbanner_hidden_v1';
 function renderSyncBanner() {
   let el = document.getElementById('syncBanner');
-  if (syncEnabled() || DS.getItem(SYNC_BANNER_HIDDEN_KEY) === '1') { if (el) el.remove(); return; }
+  const serverNoSync = !!(window.__BOOT__ && !window.__BOOT__.syncReady);
+  if (serverNoSync || syncEnabled() || DS.getItem(SYNC_BANNER_HIDDEN_KEY) === '1') { if (el) el.remove(); return; }
   if (!el) {
     el = document.createElement('div');
     el.id = 'syncBanner';
@@ -1318,11 +1448,11 @@ function loadRemovedJobs() {
     return (Array.isArray(urls) ? urls : []).map(u => ({ url: u, title: '(removed)', company: '' }));
   } catch { return []; }
 }
-let _nafTimer = null, _nafRemove = new Set(), _nafWaiters = [];
+let _nafPending = null, _nafTimer = null, _nafRemove = new Set(), _nafWaiters = [];
 function syncNotAFit(remove) {
   (remove || []).forEach(u => _nafRemove.add(u));
   clearTimeout(_nafTimer);
-  return new Promise(res => {
+  _nafPending = new Promise(res => {
     _nafWaiters.push(res);
     _nafTimer = setTimeout(() => {
       const rm = [..._nafRemove], waiters = _nafWaiters;
@@ -1330,6 +1460,7 @@ function syncNotAFit(remove) {
       postNotAFit(rm).then(d => waiters.forEach(w => w(d)));
     }, 300);
   });
+  return _nafPending;
 }
 function postNotAFit(remove) {
   const body = JSON.stringify({ add: [...removedUrls], remove: (remove || []).filter(u => !removedUrls.has(u)) });
@@ -1678,7 +1809,7 @@ const EMPLOYER_DENYLIST = ["leidos", "caci", "mantech", "booz allen", "saic", "r
 const EXPORT_BOILERPLATE = ["equal opportunity", "eeo", "affirmative action", "in compliance with applicable export control laws", "export control laws and regulations may apply", "without sponsorship for an export license", "sponsorship for an export license"];
 const US_MARKERS = ["united states", "usa", "u.s.", "us-", "remote - us", "remote us", "anywhere in the us", "nationwide", "san francisco", "bay area", "california", "new york", "seattle", "washington state", "san jose", "mountain view", "palo alto", "sunnyvale", "santa clara", "los angeles", "san diego", "austin", "boston", "denver", "chicago", "atlanta", "boulder", "portland", "miami", "dallas", "houston", "phoenix", "pittsburgh", "philadelphia", "detroit", "minneapolis", "salt lake", "raleigh", "durham", "charlotte", "nashville", "foster city", "redmond", "bellevue", "cupertino", "menlo park", "irvine", "arlington", "cambridge, ma", "new jersey", "virginia", "texas", "colorado", "florida", "georgia", "illinois", "oregon", "arizona", "utah", "north carolina", "massachusetts", "pennsylvania", "michigan", "minnesota", "ohio"];
 const US_STATE_ABBREV = ["AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "DC"];
-const NON_US_MARKERS = ["germany", "ireland", "europe", "emea", "india", "bengaluru", "amsterdam", "finland", "london", "singapore", "australia", "canada", "united kingdom", "tokyo", "paris", "berlin", "toronto", "sydney", "international", "mexico", "korea", "south korea", "seoul", "japan", "china", "taiwan", "taipei", "hong kong", "brazil", "israel", "netherlands", "spain", "france", "poland", "romania", "portugal", "italy", "sweden", "switzerland", "vancouver", "montreal", "dublin", "munich", "zurich", "bangalore", "hyderabad", "pune", "chennai", "new zealand", "philippines", "vietnam", "argentina", "colombia", "chile", "uae", "united arab emirates", "dubai", "abu dhabi", "sharjah", "qatar", "saudi arabia", "riyadh", "jeddah", "kuwait", "bahrain", "oman", "egypt", "cairo", "turkey", "istanbul", "indonesia", "jakarta", "thailand", "bangkok", "malaysia", "kuala lumpur", "austria", "vienna", "barcelona", "ukraine", "kyiv", "south africa", "cape town", "johannesburg"];
+const NON_US_MARKERS = ["germany", "ireland", "europe", "emea", "india", "bengaluru", "amsterdam", "finland", "london", "singapore", "australia", "canada", "united kingdom", "tokyo", "paris", "berlin", "toronto", "sydney", "international", "mexico", "korea", "south korea", "seoul", "japan", "china", "taiwan", "taipei", "hong kong", "brazil", "israel", "netherlands", "spain", "france", "poland", "romania", "portugal", "italy", "sweden", "switzerland", "vancouver", "montreal", "dublin", "munich", "zurich", "bangalore", "hyderabad", "pune", "chennai", "new zealand", "philippines", "vietnam", "argentina", "colombia", "chile", "uae", "united arab emirates", "dubai", "abu dhabi", "sharjah", "qatar", "saudi arabia", "riyadh", "jeddah", "kuwait", "bahrain", "oman", "egypt", "cairo", "turkey", "istanbul", "indonesia", "jakarta", "thailand", "bangkok", "malaysia", "kuala lumpur", "austria", "vienna", "barcelona", "ukraine", "kyiv", "south africa", "cape town", "johannesburg", "madrid", "prague", "czech republic", "czechia", "england", "scotland", "wales", "northern ireland", "manchester", "birmingham", "edinburgh", "glasgow", "belfast", "cardiff"];
 const NON_US_WORD = ["uk"];
 
 const GREENHOUSE_BOARDS = [
@@ -1783,6 +1914,7 @@ async function refreshJobs() {
 
   const mcp = await getMcp();
   if (!mcp) {
+    if (window.__BOOT__) { if (status) status.textContent = ''; return; }
     if (status) status.textContent = '⚠️ Scan tools aren\'t available in this view. Open the dashboard from claude.ai, not a saved copy';
     if (btn) { btn.disabled = false; btn.textContent = '⟳ Scan'; }
     return;
@@ -2366,8 +2498,9 @@ function generateScorePrompt() {
 
 function setFilter(filter, btn) {
   currentFilter = filter;
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  document.querySelectorAll('.filter-btn[data-filter]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (activeTab !== 'jobs') switchTab('jobs');
   const more = document.getElementById('moreStatusSelect');
   if (more) more.value = '';
   renderJobs();
@@ -2376,8 +2509,14 @@ function setFilter(filter, btn) {
 function setFilterFromSelect(sel) {
   if (!sel.value) return;
   currentFilter = sel.value;
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.filter-btn[data-filter]').forEach(b => b.classList.remove('active'));
   renderJobs();
+}
+
+let _searchTimer = 0;
+function renderJobsSoon() {
+  clearTimeout(_searchTimer);
+  _searchTimer = setTimeout(renderJobs, 120);
 }
 
 function getFilteredJobs() {
@@ -2617,7 +2756,7 @@ function scoreSortKey(j) {
 }
 
 const THEME_KEY = 'jobdash_theme_v1';
-const THEME_LABEL = { light: '☀ Light', dark: '☾ Dark', auto: '◐ Auto' };
+const THEME_LABEL = { light: 'Theme: Light', dark: 'Theme: Dark', auto: 'Theme: Auto' };
 function themePref() {
   try { return window['localStorage'].getItem(THEME_KEY) || 'light'; } catch (e) { return 'light'; }
 }
@@ -2655,17 +2794,17 @@ function jobRowHtml(j, showSource) {
   const dateDisplay = `<span class="date-rel ${fb ? 'fallback' : ''}" onclick="editPostedDate(this, '${j.id}')" title="${escHtml(relTitle)}">${escHtml(relDateLabel(fb ? edCell : j.postedDate, fb))}</span>`;
   const statusClass = `status-${j.status}`;
   const sel = selectedIds.has(j.id);
-  const checkboxCell = `<td><input type="checkbox" class="row-select" data-id="${j.id}" ${sel ? 'checked' : ''} onclick="rowSelectClick(event, this, '${j.id}')" title="Select this role. Shift-click to take a range; selected roles can be given a status together, or rolled into one referral draft."></td>`;
+  const checkboxCell = `<td class="c-sel"><input type="checkbox" class="row-select" data-id="${j.id}" ${sel ? 'checked' : ''} onclick="rowSelectClick(event, this, '${j.id}')" title="Select this role. Shift-click to take a range; selected roles can be given a status together, or rolled into one referral draft."></td>`;
   return `<tr class="${sel ? 'sel' : ''}">
     ${checkboxCell}
-    <td><div class="title-cell" title="${escHtml(j.title)}"><a class="job-title-link" href="${j.url}" target="_blank" oncontextmenu="showContextMenu(event, this.getAttribute('data-url')); return false;" data-url="${j.url}">${escHtml(j.title)}</a>${
+    <td class="c-title"><div class="title-cell" title="${escHtml(j.title)}"><a class="job-title-link" href="${j.url}" target="_blank" oncontextmenu="showContextMenu(event, this.getAttribute('data-url')); return false;" data-url="${j.url}">${escHtml(j.title)}</a>${
       j._dupN > 1 ? `<span class="dup-tag" title="${j._dupN} separate requisitions with this title and location. This is requisition ${j._dupI}; each has its own link and status.">req ${j._dupI} of ${j._dupN}</span>` : ''
     }</div></td>
-    <td><span class="location" title="${escHtml(j.location || '')}">${escHtml(j.location || '—')}</span></td>
-    <td><div class="date-cell">${dateDisplay}</div></td>
-    <td>${scorePillHtml(j) || `<span class="match-badge ${matchClass}" title="${escHtml(j.match || '')}">${escHtml(matchLabel(j.match))}</span>`}${fitChips(j)}</td>
-    ${showSource ? `<td><span class="src-cell">${escHtml(j.source || '—')}</span></td>` : ''}
-    <td>
+    <td class="c-loc"><span class="location" title="${escHtml(j.location || '')}">${escHtml(j.location || '—')}</span></td>
+    <td class="c-date"><div class="date-cell">${dateDisplay}</div></td>
+    <td class="c-match">${scorePillHtml(j) || `<span class="match-badge ${matchClass}" title="${escHtml(j.match || '')}">${escHtml(matchLabel(j.match))}</span>`}${fitChips(j)}</td>
+    ${showSource ? `<td class="c-src"><span class="src-cell">${escHtml(j.source || '—')}</span></td>` : ''}
+    <td class="c-status">
       <select class="status-select ${statusClass}" aria-label="Status: ${escHtml(j.title || 'job')}" onchange="updateStatus('${j.id}', this.value, this)">
         <option value="pending"   ${j.status==='pending'  ?'selected':''}>Pending</option>
         <option value="applied"   ${j.status==='applied'  ?'selected':''}>Applied</option>
@@ -2675,9 +2814,9 @@ function jobRowHtml(j, showSource) {
         <option value="rejected"  ${j.status==='rejected' ?'selected':''}>Rejected</option>
       </select>
     </td>
-    <td><input class="notes-input" aria-label="Notes: ${escHtml(j.title || 'job')}" placeholder="notes..." value="${escHtml(j.notes || '')}" onblur="updateNotes('${j.id}', this.value)"></td>
-    <td style="white-space:nowrap">
-      ${nextStepButton(j)}
+    <td class="c-notes"><input class="notes-input" aria-label="Notes: ${escHtml(j.title || 'job')}" placeholder="notes..." value="${escHtml(j.notes || '')}" onblur="updateNotes('${j.id}', this.value)"></td>
+    <td class="c-act" style="white-space:nowrap">
+      ${nextStepButton(j)}${docButtons(j)}
       <button class="more-btn" onclick="openRowMenu(event, '${j.id}')" title="More: apply pack, resume, referral draft, closed, not a fit" aria-label="More actions">⋯</button>
     </td>
   </tr>`;
@@ -2690,8 +2829,8 @@ function jobTableHead(showSource) {
   </tr></thead>`;
 }
 
-const COL_W = { cb: 28, loc: 166, posted: 96, match: 150, source: 92, status: 110, notes: 160, act: 128, actPlain: 128 };
-const TITLE_MIN = 250;
+const COL_W = { cb: 28, loc: 140, posted: 86, match: 136, source: 88, status: 110, notes: 104, act: 296, actPlain: 296 };
+const TITLE_MIN = 210;
 
 function jobTableCols(showDraft, showSource) {
   const act = showDraft ? COL_W.act : COL_W.actPlain;
@@ -3014,6 +3153,7 @@ function groupHtml(g, isReferral) {
     .map(m => `<span class="co-mini ${cls[m]}">${m.split(' ')[0]} ${g.counts[m]}</span>`)
     .join('');
   const newestTxt = g.newest || '—';
+  const newestAgo = g.newest ? 'newest ' + escHtml(relDateLabel(g.newest)) : '—';
   const topPill = g.top
     ? `<span class="score-pill ${scoreBand(g.top)}" title="Best resume match at ${escHtml(g.company)}: ${g.top.score}/100">${g.top.score}</span>` : '';
 
@@ -3049,7 +3189,7 @@ function groupHtml(g, isReferral) {
         <span class="co-badges">${badges}</span>
         ${srcChip}
         ${batchBtn}
-        <span class="co-newest">${newestTxt}</span>
+        <span class="co-newest" title="Newest posting here: ${escHtml(newestTxt)}">${newestAgo}</span>
       </div>
       <div class="co-body">${body}</div>
     </div>`;
@@ -3065,7 +3205,7 @@ function groupHtml(g, isReferral) {
       <span class="co-badges">${badges}</span>
         ${srcChip}
       ${batchBtn}
-      <span class="co-newest">${newestTxt}</span>
+      <span class="co-newest" title="Newest posting here: ${escHtml(newestTxt)}">${newestAgo}</span>
     </div>
     <div class="co-body">${body}</div>
   </div>`;
@@ -3141,6 +3281,22 @@ function resumeForJob(j) {
   return co ? Object.assign({}, co, { company: true }) : null;
 }
 function hasResumeFor(j) { return hasResume(j.url) || !!resumeForJob(j); }
+function coverForJob(j) {
+  const isCover = f => /coverletter/i.test(f);
+  const run = TAILOR_RUNS.filter(x => x.status === 'done' && x.url === j.url && (x.files || []).some(isCover))
+    .sort((a, b) => (b.startedAt || '').localeCompare(a.startedAt || ''))[0];
+  if (run) return { path: run.files.find(isCover) };
+  const name = filenameStem(j.company, j.title).toLowerCase() + '_coverletter.pdf';
+  return TAILORED.find(r => r.kind === 'cover' && r.path.split('/').pop().toLowerCase() === name) || null;
+}
+function docButtons(j) {
+  const r = resumeForJob(j);
+  const btn = (label, f, none) => f
+    ? `<a class="doc-btn" href="${tailoredViewUrl(f.path)}" target="_blank" rel="noopener" title="Open ${escHtml(f.path.split('/').pop())} in a new tab">${label}</a>`
+    : `<span class="doc-btn off" title="${none}">${label}</span>`;
+  return btn('Resume', r && r.exact ? r : null, 'No resume made for this role yet')
+    + btn('Cover letter', coverForJob(j), 'No cover letter made for this role');
+}
 
 const ROLE_ABBREV = [
   [/forward\s*deployed/i, 'FDE'], [/found(ing|er)/i, 'FND'],
@@ -3597,7 +3753,7 @@ function renderReferralJobs() {
 function renderConnections() {
   const container = document.getElementById('connectionsContainer');
   if (connections.length === 0) {
-    container.innerHTML = `<div class="empty-state"><h3>No connections yet</h3><p>Run the job search pipeline for a company to populate the Claude Reach Out list here.</p></div>`;
+    container.innerHTML = `<div class="empty-state"><h3>No connections yet</h3><p>People to reach out to at your target companies show up here. Ask Claude to find contacts at a company and add them.</p></div>`;
     return;
   }
 
@@ -4013,8 +4169,7 @@ let todayMinutes = 0;
 function syncTodayVisibility() {
   const panel = document.getElementById('todayPanel');
   if (!panel) return;
-  const removedView = currentFilter === 'notafit' || currentFilter === 'closed';
-  panel.style.display = (panel.dataset.ready === '1' && !removedView) ? 'block' : 'none';
+  panel.style.display = panel.dataset.ready === '1' ? 'block' : 'none';
 }
 
 function todayIsOpen() { return DS.getItem(TODAY_OPEN_KEY) !== '0'; }
@@ -4035,6 +4190,7 @@ function renderTodayChrome() {
 }
 
 async function refreshQueue() {
+  if (_nafPending) await _nafPending;
   try {
     if (typeof DS !== 'undefined' && DS._flushNow) await DS._flushNow();
   } catch (e) { console.warn('[queue] state flush failed, refreshing anyway', e); }
@@ -4050,6 +4206,20 @@ function dupTagFor(item) {
   return i > 0
     ? ` <span class="dup-tag" title="${siblings.length} separate requisitions with this title and location, each with its own link and status.">req ${i} of ${siblings.length}</span>`
     : '';
+}
+
+function queueFacts(i) {
+  const fact = (text, cls) => `<span class="fact${cls ? ' ' + cls : ''}">${escHtml(text)}</span>`;
+  const out = [];
+  if (i.action === 'ask') out.push(fact(`Ask ${i.referrer || 'your referrer'} first`, 'fact-ask'));
+  if (tailorRunFor(i.url)) out.push(fact('Tailoring now', 'fact-ask'));
+  else out.push(i.resumes.length ? fact('Company resume ready', 'fact-ok') : fact('Needs a resume'));
+  out.push(fact(i.estMinutes + ' min'));
+  if (i.location) out.push(fact(i.location));
+  out.push(fact(i.postedDate ? 'Posted ' + relDateLabel(i.postedDate) : 'No posting date'));
+  if (typeof i.h1b === 'number') out.push(i.h1b > 0 ? fact('H-1B ' + i.h1b) : fact('No H-1B record', 'fact-warn'));
+  if (i.missing && i.missing.length) out.push(fact('Missing ' + i.missing.slice(0, 2).join(', ')));
+  return out.join('');
 }
 
 async function loadQueue(minutes) {
@@ -4079,16 +4249,16 @@ async function loadQueue(minutes) {
         <div class="today-rank">${n + 1}</div>
         <div>
           <div class="today-title" title="${escHtml(i.title)}">${qPill(i)}<span class="today-title-text">${escHtml(i.company)} <span>· ${escHtml(i.title)}</span></span>${dupTagFor(i)}</div>
-          <div class="today-meta" title="${escHtml(i.reasons.join(' · '))}">${tailorRunFor(i.url) ? '⏳ tailoring · ' : ''}${i.action === 'ask' ? 'ask ' + escHtml(i.referrer || 'referrer') + ' first · ' : ''}${typeof i.h1b === 'number' ? (i.h1b > 0 ? 'H-1B ' + i.h1b + ' · ' : 'no H-1B record · ') : ''}${i.estMinutes} min · ${escHtml(i.ats)} · ${i.postedDate ? 'posted ' + escHtml(fmtDateShort(i.postedDate)) : 'undated'} · ${i.resumes.length ? 'company resume ready' : 'needs resume'}${i.missing && i.missing.length ? ' · missing ' + escHtml(i.missing.slice(0, 2).join(', ')) : ''}</div>
+          <div class="today-meta" title="${escHtml(i.reasons.join(' · '))}">${queueFacts(i)}</div>
         </div>
         <div class="today-actions">
           ${i.action === 'ask'
             ? `<button class="apply-go" onclick="askReferralByUrl(decodeURIComponent('${encodeURIComponent(i.url)}'))" title="Copy a referral request for ${escHtml(i.referrer || '')} and log the ask">Ask ▸</button>`
             : `<button class="apply-go" onclick="applyPackByUrl(decodeURIComponent('${encodeURIComponent(i.url)}'))">Apply ▸</button>`}
-          ${!i.resumes.length && !tailorRunFor(i.url) ? `<button class="apply-skip" onclick="tailorStart(decodeURIComponent('${encodeURIComponent(i.url)}'), 'local', false).then(refreshQueue)" title="Tailor a resume on this machine (background, no window). Key: t" aria-label="Tailor resume">✎</button>` : ''}
-          ${i.id ? `<button class="apply-skip" onclick="markAppliedById('${i.id}'); refreshQueue()" title="Already applied — mark it without reopening the pack flow" aria-label="Mark applied">✓</button>` : ''}
-          <button class="apply-skip" onclick="markClosedByUrl(decodeURIComponent('${encodeURIComponent(i.url)}')); refreshQueue()" title="Posting is closed" aria-label="Posting is closed">🔒</button>
-          ${i.id ? `<button class="apply-skip" onclick="removeJob('${i.id}'); refreshQueue()" title="Not a fit" aria-label="Not a fit">✕</button>` : ''}
+          ${!i.resumes.length && !tailorRunFor(i.url) ? `<button class="apply-skip" onclick="tailorStart(decodeURIComponent('${encodeURIComponent(i.url)}'), 'local', false).then(refreshQueue)" title="Tailor a resume on this machine (background, no window). Key: t" aria-label="Tailor resume">Tailor</button>` : '<span class="apply-skip blank" aria-hidden="true"></span>'}
+          ${i.id ? `<button class="apply-skip" onclick="markAppliedById('${i.id}'); refreshQueue()" title="Already applied — mark it without reopening the pack flow" aria-label="Mark applied">Applied</button>` : ''}
+          <button class="apply-skip" onclick="markClosedByUrl(decodeURIComponent('${encodeURIComponent(i.url)}')); refreshQueue()" title="Posting is closed" aria-label="Posting is closed">Closed</button>
+          ${i.id ? `<button class="apply-skip" onclick="removeJob('${i.id}'); refreshQueue()" title="Not a fit" aria-label="Not a fit">Not a fit</button>` : ''}
         </div>
       </div>`).join('')
       : '<div class="today-empty">Nothing eligible right now. Every role that scores high enough is applied, removed, expired, or older than the queue window.</div>';
@@ -4211,6 +4381,7 @@ function openRowMenu(evt, id) {
   m.style.top = (r.bottom + h + 8 > window.innerHeight ? r.top - h - 4 : r.bottom + 4) + 'px';
 }
 document.addEventListener('click', e => { if (!e.target.closest('#rowMenu')) closeRowMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRowMenu(); });
 
 async function askReferralById(id) {
   const j = allJobs.find(x => x.id === id);
@@ -4249,7 +4420,8 @@ async function tailorFromModal(mode) {
   const ok = await tailorStart(rmCurrentJob.url, mode, document.getElementById('rmWantCover').checked);
   if (ok) closeResumeModal();
 }
-function tailoredDownloadUrl(path) { return '/api/tailored-file?path=' + encodeURIComponent(path); }
+function tailoredViewUrl(path) { return '/api/tailored-file?path=' + encodeURIComponent(path); }
+function tailoredDownloadUrl(path) { return tailoredViewUrl(path) + '&download=1'; }
 function downloadTailored(path) {
   const a = document.createElement('a');
   a.href = tailoredDownloadUrl(path);
@@ -4345,15 +4517,23 @@ function matchRank(j) { return { '🔥 Strong': 0, '✅ Good': 1, '🟡 Partial'
 
 const PIPE_COLS = [['applied', 'Applied', 'oa', '→ OA'], ['oa', 'OA', 'interview', '→ Interview'],
   ['interview', 'Interview', 'offer', '→ Offer'], ['offer', 'Offer 🎉', null, null], ['rejected', 'Rejected', null, null]];
+const PIPE_SHOWN = 10;            // cards a stage shows before "Show N more"
+const pipeOpen = new Set();       // stages showing every card
 function renderPipeline() {
   const board = document.getElementById('pipeBoard');
   if (!board) return;
   const tracked = allJobs.filter(j => j.status && j.status !== 'pending');
   const pc = document.getElementById('pipeCount');
   if (pc) pc.textContent = tracked.length ? ' ' + tracked.length : '';
-  board.innerHTML = PIPE_COLS.map(([st, title, nxt, nxtLabel]) => {
-    const cards = tracked.filter(j => j.status === st).sort((a, b) => (a.statusAt || '').localeCompare(b.statusAt || ''));
-    return `<div class="pipe-col"><h4>${title} · ${cards.length}</h4>${cards.map(j => {
+  const byStage = PIPE_COLS.map(([st]) => tracked.filter(j => j.status === st)
+    .sort((a, b) => (a.statusAt || '').localeCompare(b.statusAt || '') * (st === 'rejected' ? -1 : 1)));
+  board.style.setProperty('--pipe-cols', byStage.map(c => !c.length ? 'minmax(84px, max-content)'
+    : `minmax(190px, ${c.length > PIPE_SHOWN / 2 ? 2 : 1}fr)`).join(' '));
+  board.innerHTML = PIPE_COLS.map(([st, title, nxt, nxtLabel], i) => {
+    const cards = byStage[i], all = pipeOpen.has(st);
+    const extra = cards.length - PIPE_SHOWN;
+    return `<div class="pipe-col${cards.length ? '' : ' empty'}" data-stage="${st}"><h4>${title} · ${cards.length}</h4><div class="pipe-cards">${
+      (all ? cards : cards.slice(0, PIPE_SHOWN)).map(j => {
       const d = daysSince(j.statusAt);
       return `<div class="pipe-card"><div class="pc-co">${escHtml(j.company)}</div>
         <div><a href="${escHtml(j.url)}" target="_blank" rel="noopener">${escHtml(j.title)}</a></div>
@@ -4362,8 +4542,12 @@ function renderPipeline() {
         ${st === 'applied' ? `<button class="mini-btn" onclick="logFollowUp('${j.id}')">Followed up</button>` : ''}
         ${st !== 'rejected' && st !== 'offer' ? `<button class="mini-btn" onclick="setJobStatus('${j.id}', 'rejected')">Rejected</button>` : ''}
       </div>`;
-    }).join('')}</div>`;
+    }).join('')}</div>${extra > 0 ? `<button class="mini-btn pipe-more" onclick="togglePipeStage('${st}')">${all ? 'Show fewer' : `Show ${extra} more`}</button>` : ''}</div>`;
   }).join('');
+}
+function togglePipeStage(st) {
+  if (pipeOpen.has(st)) pipeOpen.delete(st); else pipeOpen.add(st);
+  renderPipeline();
 }
 
 const ACTIONS_ACK_KEY = 'jobdash_actions_applied_v1';
@@ -4403,6 +4587,7 @@ function showSyncSettings() {
   DS.removeItem(SYNC_BANNER_HIDDEN_KEY);
   renderSyncBanner();
   if (syncEnabled()) showToast('Status sync is on in this browser.');
+  else if (window.__BOOT__ && !window.__BOOT__.syncReady) showToast('Status sync is off: this server has no .sync-token file.');
 }
 function showShortcuts() {
   const keys = [['j / k', 'move through Apply next'], ['a / Enter', 'apply (or ask, when a referral comes first)'],
@@ -4427,6 +4612,7 @@ document.addEventListener('keydown', e => {
   if (tabs[e.key]) { switchTab(tabs[e.key]); return; }
   if (e.key === '?') { showShortcuts(); return; }
   if (e.key === '/') { e.preventDefault(); switchTab('jobs'); document.getElementById('searchInput')?.focus(); return; }
+  if (e.key === 'Enter' && t && t.closest && t.closest('button, a, summary, [role="tab"]')) return;
   if (activeTab !== 'today' || !queueItems.length) return;
   const it = queueItems[qSel];
   const enc = u => decodeURIComponent(encodeURIComponent(u));
@@ -4673,8 +4859,8 @@ window.addJobs = function(newJobs) {
    page renders.
    - Labels lose their emoji and arrow glyphs. Labels only: data, option values and
      anything the page reads back are left alone.
-   - The stage counts become a band under the title, with a strip of how the
-     applications split across stages.
+   - The stage counts become a slim band beside the title, with a strip of how the
+     applications split across stages. Header buttons other than Add job sit in More.
    - Apply next reads as a run sheet: each role starts at the minute the one before it
      ends, and its row is as tall as the time it takes.
    The styles are the "Time budget look" block at the end of the page's CSS. */
@@ -4734,8 +4920,8 @@ window.addJobs = function(newJobs) {
     document.querySelectorAll('.apply-skip').forEach((b) => {
       const path = ICONS[b.getAttribute('aria-label')];
       if (path && !b.querySelector('svg')) {
-        b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" '
-          + 'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+        b.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" '
+          + 'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>');
       }
     });
   }
@@ -4748,21 +4934,32 @@ window.addJobs = function(newJobs) {
       const hit = HEADER.find(([k]) => on.includes(k));
       if (hit) b.textContent = hit[1];
     });
-    /* Build and scan times go under the title, out of the row of buttons. */
-    const sub = $('#subtitleText');
-    if (sub) {
-      const row = el('p', 'tb-status');
-      ['buildStatus', 'scanStatus'].forEach((id) => { const s = document.getElementById(id); if (s) row.append(s); });
-      sub.after(row);
+    /* Scan messages go under the title, out of the row of buttons. */
+    const sub = $('#subtitleText'), scan = $('#scanStatus');
+    if (sub && scan) { const row = el('p', 'tb-status'); row.append(scan); sub.after(row); }
+    /* Add job stays in the header; the once-in-a-while buttons go behind More, so the
+       roles start near the top of the page. */
+    const right = $('.header-right');
+    if (right) {
+      const more = el('details', 'tb-more'), list = el('div', 'tb-more-list');
+      more.append(el('summary', 'btn btn-secondary', 'More'), list);
+      right.querySelectorAll('.btn:not(.btn-primary)').forEach((b) => list.append(b));
+      const built = $('#buildStatus');
+      if (built) list.append(built);
+      right.append(more);
+      const shut = () => { more.open = false; };
+      list.addEventListener('click', (e) => { if (!e.target.closest('#themeBtn')) shut(); });
+      document.addEventListener('click', (e) => { if (!more.contains(e.target)) shut(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && more.open) { shut(); more.firstChild.focus(); } });
     }
-    /* The stage counts sit under the title as one band, with a strip that shows how the
+    /* The stage counts sit beside the title as one band, with a strip that shows how the
        applications split across stages. */
     const band = el('section', 'tb-band');
     band.setAttribute('aria-label', 'Where applications stand');
     const strip = el('div', 'tb-strip');
     strip.setAttribute('aria-hidden', 'true');
     STAGES.forEach((k) => { const seg = el('span', 'tb-seg'); seg.dataset.stage = k; strip.append(seg); });
-    header.after(band);
+    if (right) right.before(band); else header.append(band);
     band.append(stats, strip);
     /* Job filters belong to the All jobs tab, so they sit under the tabs; the clean-up
        links (removed, closed, check active) go to the foot of the page. */

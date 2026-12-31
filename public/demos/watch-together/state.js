@@ -21,8 +21,14 @@ export const S = {
   readyActive: false, // library.js
 };
 
+// Things a person did that the room should hear about. Dropped silently, they look like lag.
+const INTENTS = new Set(['play', 'pause', 'seek', 'src', 'chat']);
+
 export function send(msg) {
-  if (S.ws && S.ws.readyState === WebSocket.OPEN) S.ws.send(JSON.stringify(msg));
+  if (S.ws && S.ws.readyState === WebSocket.OPEN) return S.ws.send(JSON.stringify(msg));
+  // On reconnect the room's state replaces ours, so the action is lost: say so rather than let
+  // the player snap back with no explanation.
+  if (INTENTS.has(msg.type)) setStatus('Reconnecting: that didn\'t reach the room. Try again in a moment.');
 }
 
 export const locked = () => S.control.mode === 'host' && !S.control.isHost;

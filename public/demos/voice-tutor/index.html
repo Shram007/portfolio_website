@@ -45,8 +45,42 @@
   </div>
 </header>
 
-<main class="stage" id="stage">
-  <!-- Left: where you work (code pad for coding, design board for design; behavioral has none) -->
+<main class="stage" id="stage" data-view="problem">
+  <!-- Phones and half-screen windows: one part at a time; the talk button stays docked below it -->
+  <nav class="views" id="views" aria-label="Show">
+    <button type="button" data-view="problem" aria-pressed="true">Problem</button>
+    <button type="button" data-view="work" id="view-work" aria-pressed="false">Code</button>
+    <button type="button" data-view="talk" aria-pressed="false">Conversation</button>
+  </nav>
+  <!-- Left: the whole problem, then where the interview stands -->
+  <aside class="brief" aria-label="Problem and interview flow">
+    <section class="panel probcard" id="probcard" aria-labelledby="probcard-h">
+      <div class="panel-h"><span class="eyebrow" id="probcard-h">Problem</span>
+        <button class="fold" id="btn-fold" type="button" aria-expanded="true" aria-controls="problem">Hide</button></div>
+      <div class="problem" id="problem"></div>
+    </section>
+    <section class="panel flowcard" aria-labelledby="flowcard-h">
+      <div class="panel-h"><span class="eyebrow" id="flowcard-h">Interview flow</span></div>
+      <ol class="phases" id="phases"></ol>
+      <div class="meters">
+        <div class="meter" id="hint-meter">Hints given <span class="ladder" id="ladder"><span></span><span></span><span></span></span></div>
+        <div class="meter">Read on you <span class="chip" id="assess">Not yet</span></div>
+      </div>
+      <details class="notes"><summary><b>Interviewer notes</b> <span class="more">(hidden in a real interview)</span></summary> <span id="notes-text">Waiting for the interview to start.</span></details>
+      <details class="notes details"><summary><b>Response time</b> <span class="more">from when you stop talking</span></summary>
+        <div class="timings">
+          <div class="trow head"><span>Step</span><span>Last</span><span>Avg</span></div>
+          <div class="trow"><span>Speech to text</span><b id="t-stt">–</b><span class="v" id="a-stt">–</span></div>
+          <div class="trow"><span>First word from interviewer</span><b id="t-first_token">–</b><span class="v" id="a-first_token">–</span></div>
+          <div class="trow"><span>First sound</span><b id="t-first_audio">–</b><span class="v" id="a-first_audio">–</span></div>
+          <div class="trow"><span>Whole reply ready</span><b id="t-total">–</b><span class="v" id="a-total">–</span></div>
+        </div>
+        <div class="engine" id="engine"></div>
+      </details>
+    </section>
+  </aside>
+
+  <!-- Middle: where you work (code pad for coding, design board for design; behavioral has none) -->
   <section class="work" aria-label="Your work">
     <div class="panel" id="code-panel" hidden>
       <div class="pad">
@@ -83,14 +117,11 @@
     </div>
   </section>
 
-  <!-- Right: the problem in brief, then tabs for the conversation, full problem, help and the interview flow -->
+  <!-- Right: the conversation, and help in coding rounds -->
   <section class="panel side" aria-label="Interview">
-    <div class="probstrip" id="probstrip"></div>
     <div class="stabs" role="tablist" aria-label="Interview panels">
       <button type="button" role="tab" id="tab-conv" data-pane="pane-conv" aria-selected="true">Conversation</button>
-      <button type="button" role="tab" id="tab-problem" data-pane="pane-problem" aria-selected="false">Problem</button>
       <button type="button" role="tab" id="tab-help" data-pane="pane-help" aria-selected="false" hidden>Get help</button>
-      <button type="button" role="tab" id="tab-flow" data-pane="pane-flow" aria-selected="false">Flow <span class="badge" id="flow-badge"></span></button>
       <span class="lat" id="lat-mini" title="Time from when you stop talking to the interviewer's whole reply"></span>
     </div>
 
@@ -118,10 +149,6 @@
       </div>
     </div>
 
-    <div class="pane scroll" id="pane-problem" role="tabpanel" aria-labelledby="tab-problem" hidden>
-      <div class="problem" id="problem"></div>
-    </div>
-
     <div class="pane scroll" id="pane-help" role="tabpanel" aria-labelledby="tab-help" hidden>
       <div id="help-panel" hidden>
         <div class="helpbox">
@@ -142,24 +169,6 @@
           <ol class="help-thread" id="help-thread"></ol>
         </div>
       </div>
-    </div>
-
-    <div class="pane scroll" id="pane-flow" role="tabpanel" aria-labelledby="tab-flow" hidden>
-      <ol class="phases" id="phases"></ol>
-      <div class="meters">
-        <div class="meter" id="hint-meter">Hints given <span class="ladder" id="ladder"><span></span><span></span><span></span></span></div>
-        <div class="meter">Read on you <span class="chip" id="assess">Not yet</span></div>
-      </div>
-      <details class="notes"><summary><b>Interviewer notes</b> (hidden in a real interview)</summary> <span id="notes-text">Waiting for the interview to start.</span></details>
-      <div class="panel-h flat"><span class="eyebrow">Response time</span><span class="hint-text">from when you stop talking</span></div>
-      <div class="timings">
-        <div class="trow head"><span>Step</span><span>Last</span><span>Avg</span></div>
-        <div class="trow"><span>Speech to text</span><b id="t-stt">–</b><span class="v" id="a-stt">–</span></div>
-        <div class="trow"><span>First word from interviewer</span><b id="t-first_token">–</b><span class="v" id="a-first_token">–</span></div>
-        <div class="trow"><span>First sound</span><b id="t-first_audio">–</b><span class="v" id="a-first_audio">–</span></div>
-        <div class="trow"><span>Whole reply ready</span><b id="t-total">–</b><span class="v" id="a-total">–</span></div>
-      </div>
-      <div class="engine" id="engine"></div>
     </div>
   </section>
 </main>

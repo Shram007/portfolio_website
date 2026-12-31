@@ -334,7 +334,7 @@ export default function MissionControl({ onClose }: { onClose: () => void }) {
                 <dd className="text-violet-400">{rankFor(wrong, !complete)}</dd>
               </dl>
               <h3 className="mt-5 font-bold text-white">YOU MET SHRAM KADIA</h3>
-              <p>Software Engineer at Orris Care · MS CS, NC State</p>
+              <p>Software Engineer · MS CS, NC State</p>
               <p>Builds AI products end to end, from retrieval to React.</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <a data-primary href={RESUME_URL} target="_blank" rel="noopener noreferrer" className={primaryButton}>

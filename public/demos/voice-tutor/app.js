@@ -56,32 +56,9 @@
   let currentTry = null; // {key, n} once this session's try is saved
 
   // ---------- Problem + flow rendering ----------
-  // The short version above the tabs: title, kind and the first lines of the statement.
-  function renderStrip(p) {
-    const el = $("probstrip");
-    el.replaceChildren();
-    if (!p) return;
-    const h = document.createElement("h2");
-    h.textContent = p.title;
-    const d = document.createElement("span");
-    d.className = "diff " + p.difficulty.toLowerCase();
-    d.textContent = p.difficulty;
-    h.append(d);
-    const st = document.createElement("p");
-    st.textContent = p.statement;
-    st.title = p.statement;
-    const more = document.createElement("button");
-    more.type = "button";
-    more.className = "more";
-    more.textContent = "Full problem";
-    more.addEventListener("click", () => showTab("pane-problem"));
-    el.append(h, st, more);
-  }
-
   function renderProblem(p) {
     const el = $("problem");
     el.replaceChildren();
-    renderStrip(p);
     if (!p) return;
     const h = document.createElement("h2");
     h.textContent = p.title;
@@ -138,7 +115,6 @@
     const a = $("assess");
     a.className = "chip " + (state.read || "");
     a.textContent = READ_LABELS[state.read] || "Not yet";
-    $("flow-badge").textContent = idx >= 0 ? PHASE_LABELS[state.phase] || state.phase : "";
     $("notes-text").textContent = state.notes || "Waiting for your first answer.";
   }
 
@@ -159,6 +135,7 @@
     $("transcript").append(wrap);
     scrollDown();
     if ($("pane-conv").hidden && role !== "sys") $("tab-conv").classList.add("new");
+    if ($("stage").dataset.view !== "talk" && role !== "sys") viewBtn("talk").classList.add("new");
     return t;
   }
   function scrollDown() { const tr = $("transcript"); tr.scrollTop = tr.scrollHeight; }
@@ -346,6 +323,7 @@
         CodePad.show(m.problem, m.mode === "coding");
         Help.show(m.mode === "coding", m.problem && m.problem.id);
         if (m.mode === "coding") applyPendingCode();
+        syncViews();
         showTry(m.history, false);
         clockStart = Date.now();
         $("transcript").replaceChildren();
@@ -428,14 +406,18 @@
   talk.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") e.preventDefault(); });
 
   function typingTarget(el) { return el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT" || el.tagName === "SELECT"); }
+  // Space is the talk key, so while paused it does nothing at all: left alone it would press the focused
+  // Resume (or Keep going) button and un-pause by habit. Enter or a click still resumes.
   document.addEventListener("keydown", (e) => {
-    if (e.code !== "Space" || e.repeat || paused || typingTarget(document.activeElement)) return;
+    if (e.code !== "Space" || typingTarget(document.activeElement)) return;
     e.preventDefault();
+    if (e.repeat || paused) return;
     pttStart();
   });
   document.addEventListener("keyup", (e) => {
-    if (e.code !== "Space" || paused || typingTarget(document.activeElement)) return;
+    if (e.code !== "Space" || typingTarget(document.activeElement)) return;
     e.preventDefault();
+    if (paused) return;
     pttEnd();
   });
   window.addEventListener("blur", pttEnd);
@@ -511,14 +493,21 @@
     }
   }
 
-  function restart() { if (ws && ws.readyState === 1 && !ended) startInterview(); }
+  function restart() { if (ws && ws.readyState === 1 && !ended && !paused) startInterview(); }
 
   // ---------- Pause and "End, don't save" ----------
   const live = () => !!(ws && ws.readyState === 1 && session && !ended);
+  // While paused, everything behind the pause card is inert: Tab stays on the card, and the keyboard can't
+  // reach Restart, the problem or interviewer pickers, or anything else the veil covers from the mouse.
+  const BEHIND_VEIL = [".appbar", ".sbar", "#stage"];
+  function showVeil(on) {
+    $("veil").hidden = !on;
+    for (const sel of BEHIND_VEIL) document.querySelector(sel).inert = on;
+  }
   function setPaused(on) {
     const was = paused;
     paused = on;
-    $("veil").hidden = !on;
+    showVeil(on);
     $("btn-finish").disabled = on || !session;
     if (on === was) return; // the server's echo of a pause we already show: keep the End confirm open
     $("end-confirm").hidden = true;
@@ -560,7 +549,7 @@
     ended = true;
     session = null;
     paused = false;
-    $("veil").hidden = true;
+    showVeil(false);
     $("btn-end-yes").disabled = false;
     stopPlayback();
     bubble = null;
@@ -613,6 +602,7 @@
     renderProblem(cards[id]);
     CodePad.show(cards[id], true);
     applyPendingCode();
+    syncViews();
   }
 
   function previewSelection() {
@@ -633,6 +623,7 @@
       });
     }
     showBoard(id.startsWith("design:"));
+    syncViews();
   }
   $("sel-problem").addEventListener("change", () => { previewSelection(); restart(); });
   $("sel-persona").addEventListener("change", restart);
@@ -725,7 +716,7 @@
     } catch { /* start from the starter */ }
   }
 
-  // ---------- Side tabs: Conversation / Problem / Get help / Flow ----------
+  // ---------- Side tabs: Conversation / Get help ----------
   const tabs = [...document.querySelectorAll('.stabs [role="tab"]')];
   function showTab(paneId) {
     for (const t of tabs) {
@@ -753,6 +744,33 @@
     $("tab-help").hidden = off;
     if (off && !$("pane-help").hidden) showTab("pane-conv");
   }).observe($("help-panel"), { attributes: true, attributeFilter: ["hidden"] });
+
+  // ---------- Narrow windows: Problem / Code / Conversation, one at a time ----------
+  // style.css only uses data-view below 760px wide. There the talk button stays docked under every view.
+  function viewBtn(name) { return document.querySelector(`#views [data-view="${name}"]`); }
+  function setView(name) {
+    $("stage").dataset.view = name;
+    for (const b of $("views").children) b.setAttribute("aria-pressed", String(b.dataset.view === name));
+    if (name === "talk") viewBtn("talk").classList.remove("new");
+    else showTab("pane-conv"); // the dock is the conversation's, so don't leave Get help open behind it
+    if (name === "work") CodePad.refresh(); // CodeMirror can't measure itself while hidden
+    scrollDown();
+  }
+  // The middle view is the code pad or the design board; behavioral rounds have neither.
+  function syncViews() {
+    const board = !$("board-panel").hidden, code = !$("code-panel").hidden;
+    $("view-work").hidden = !board && !code;
+    $("view-work").textContent = board ? "Board" : "Code";
+    if ($("view-work").hidden && $("stage").dataset.view === "work") setView("problem");
+  }
+  for (const b of $("views").children) b.addEventListener("click", () => setView(b.dataset.view));
+
+  // Two-column windows: fold the problem away once you've read it, to give the code its room.
+  $("btn-fold").addEventListener("click", () => {
+    const folded = $("probcard").classList.toggle("folded");
+    $("btn-fold").textContent = folded ? "Show" : "Hide";
+    $("btn-fold").setAttribute("aria-expanded", String(!folded));
+  });
 
   // ---------- Boot ----------
   Help.init({
@@ -794,6 +812,7 @@
     $("sel-problem").replaceChildren(coding, ...(lib.length ? [libGroup] : []), des, beh);
     renderProblem(list[0]);
     CodePad.show(list[0], true);
+    syncViews();
     if (prepTask && prepTask.problem) {
       if (![...$("sel-problem").options].some((o) => o.value === prepTask.problem)) {
         const g = document.createElement("optgroup");

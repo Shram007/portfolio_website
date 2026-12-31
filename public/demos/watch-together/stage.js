@@ -1,6 +1,7 @@
 // Fullscreen and pop-out. Fullscreen applies to the whole stage, not the <video>, so the call,
-// reactions and chat can float over the movie. The call panel moves between three homes: the side
-// column, a draggable bubble on the fullscreen stage, or its own always-on-top Picture-in-Picture window.
+// reactions and chat can float over the movie. The call panel lives in the side column or in a
+// draggable bubble on the fullscreen stage. Pop-out takes only the other person's video into its
+// own always-on-top Picture-in-Picture window; the call buttons stay on the page.
 import { $, video, stage, setStatus, setIcon } from './ui.js';
 import { remoteVideo, selfVideo } from './call.js';
 
@@ -26,15 +27,31 @@ export function toast(name, text) {
   while ($('toasts').children.length > 4) $('toasts').firstChild.remove();
 }
 
+// Shown in the call tile while their video is in the pop-out window.
+const poppedNote = document.createElement('div');
+poppedNote.className = 'popped';
+poppedNote.textContent = 'Their video is popped out';
+
 function placeCall() {
-  const target = pipWin ? pipWin.document.body : isStageFullscreen() ? fsCall : null;
+  const target = isStageFullscreen() ? fsCall : null;
   if (target) {
     if (callBox.parentNode !== target) target.append(callBox);
   } else if (callBox.parentNode !== callHome) {
     callHome.prepend(callBox);
   }
-  fsCall.hidden = !isStageFullscreen() || !!pipWin;
-  $('popoutBtn').textContent = pipWin ? 'Pop in' : 'Pop out';
+  fsCall.hidden = !isStageFullscreen();
+  const frame = pipWin?.document.querySelector('.pip-frame');
+  if (frame) {
+    if (remoteVideo.parentNode !== frame) frame.prepend(remoteVideo);
+    if (!poppedNote.isConnected) $('videos').prepend(poppedNote);
+  } else {
+    if (remoteVideo.parentNode !== $('videos')) $('videos').prepend(remoteVideo);
+    poppedNote.remove();
+  }
+  const label = pipWin ? 'Bring their video back' : 'Pop out their video, above other windows';
+  $('popoutBtn').title = label;
+  $('popoutBtn').setAttribute('aria-label', pipWin ? 'Pop video back in' : 'Pop out video');
+  $('popoutBtn').classList.toggle('on', !!pipWin);
   // Re-parenting a <video> can pause it.
   for (const v of [remoteVideo, selfVideo]) if (v.srcObject) v.play().catch(() => {});
 }
@@ -104,14 +121,14 @@ fsCall.addEventListener('pointerdown', (e) => {
   fsCall.addEventListener('pointerup', up);
 });
 
-// Pop out: Document Picture-in-Picture keeps the whole call panel (videos and buttons) in a
-// small window that stays on top of other apps, like Discord's pop-out. Chromium only;
-// elsewhere fall back to classic PiP of the other person's video.
+// Pop out: Document Picture-in-Picture puts their video, and nothing else, in a small window that
+// stays on top of other apps. Chromium only; elsewhere fall back to classic PiP of the same video.
 async function togglePopout() {
   if (pipWin) return pipWin.close();
+  if (!remoteVideo.srcObject) return setStatus('Pop-out shows their video, so start a call first');
   if ('documentPictureInPicture' in window) {
     try {
-      const w = await /** @type {any} */ (window).documentPictureInPicture.requestWindow({ width: 380, height: 300 });
+      const w = await /** @type {any} */ (window).documentPictureInPicture.requestWindow({ width: 360, height: 220 });
       // The new window starts blank: copy our styles across.
       for (const sheet of document.styleSheets) {
         try {
@@ -120,8 +137,19 @@ async function togglePopout() {
           w.document.head.append(style);
         } catch {}
       }
-      w.document.title = 'Watch Together call';
+      w.document.title = 'Watch Together';
       w.document.body.classList.add('pip');
+      const frame = w.document.createElement('div');
+      frame.className = 'pip-frame';
+      const heart = w.document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      heart.setAttribute('class', 'heart');
+      heart.setAttribute('viewBox', '0 0 24 24');
+      heart.setAttribute('aria-hidden', 'true');
+      const path = w.document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', 'M12 21s-7.5-4.6-9.5-9.4C1.2 8.4 3.3 5 6.8 5c2 0 3.6 1.1 5.2 3 1.6-1.9 3.2-3 5.2-3 3.5 0 5.6 3.4 4.3 6.6C19.5 16.4 12 21 12 21z');
+      heart.append(path);
+      frame.append(heart);
+      w.document.body.append(frame);
       pipWin = w;
       w.addEventListener('pagehide', () => {
         pipWin = null;
