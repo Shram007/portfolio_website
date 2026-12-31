@@ -9,7 +9,7 @@ const rawProjects: Omit<Project, "id">[] = [
     highlight: "6 clinical keys, JSON-only output",
     accent: "#a78bfa",
     featured: true,
-    description: "Turns a doctor's voice recording into a structured SOAP note with audio readback through a three-stage STT, LLM and TTS pipeline. Enforces JSON-only output across 6 clinical keys with a raw-transcript fallback, and ships prompt versioning plus an LLM-as-judge eval pipeline that scores clinical accuracy per release.",
+    description: "Turns a doctor's voice recording into a structured SOAP note with audio readback through a three-stage STT, LLM and TTS pipeline. Enforces JSON-only output across 6 clinical keys with a raw-transcript fallback, and ships prompt versioning plus an LLM-as-judge eval pipeline for scoring clinical accuracy at each release.",
     stack: ["STT", "LLM", "TTS", "LLM-as-judge evals", "Docker", "CI/CD"],
     demoUrl: "https://clinicflow-skeleton.vercel.app/",
     image: "/projects/clinicflow.jpg",
