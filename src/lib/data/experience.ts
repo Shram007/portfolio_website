@@ -7,7 +7,7 @@ export const experiences: WorkExperienceItem[] = [
     position: "Software Engineer",
     location: "San Jose, CA (Remote)",
     startDate: "2026-07",
-    endDate: "2026-12",
+    endDate: "2026-08",
     current: false,
     description: "AI clinical decision support system, in beta with practicing clinicians",
     achievements: [

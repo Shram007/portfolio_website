@@ -169,7 +169,7 @@ test("experience shows every role at once, with Orris Care in the past", async (
   const roles = page.locator("[data-role]");
   await expect(roles).toHaveCount(4);
   await expect(roles.first()).toContainText("Orris Care");
-  await expect(roles.first()).toContainText("Jul 2026 – Dec 2026");
+  await expect(roles.first()).toContainText("Jul 2026 – Aug 2026");
   await expect(page.locator("#experience")).not.toContainText("Present");
   await expect(page.locator("#home")).not.toContainText("Orris");
 });
