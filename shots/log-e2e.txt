@@ -8,5 +8,5 @@
 
 Running 19 tests using 2 workers
 ···················
-  19 passed (14.6s)
-::notice title=🎭 Playwright Run Summary::  19 passed (14.6s)
+  19 passed (13.5s)
+::notice title=🎭 Playwright Run Summary::  19 passed (13.5s)
