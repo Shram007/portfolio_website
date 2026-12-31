@@ -69,6 +69,7 @@
   border-radius: 0.75rem;
   outline: 1px solid var(--border);
   background: var(--card);
+  scroll-margin-top: 4.5rem; /* clear of the bar, with room below for the close button */
   box-shadow: 0 1.5rem 3rem -1.25rem rgb(0 0 0 / 0.28);
 }
 .app {

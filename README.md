@@ -51,7 +51,7 @@ src/
     sections/          Hero, Projects, Experience, About, Skills, Contact
     site/              Nav and command palette
     game/              Mission Control
-    projects/, ui/     Projects index and shared UI pieces
+    projects/, ui/     Projects that run in the page, the list of the rest, and shared UI pieces
     visuals/           Starfield and the astronaut guide
   lib/
     data/              Site content: projects, experience, education, skills
@@ -61,7 +61,7 @@ public/
 e2e/                   Playwright tests
 ```
 
-Most content changes are edits to `src/lib/data/*`. In `src/lib/data/projects.ts`, a project whose `demoUrl` starts with `/` runs on this site, so its name is filled and listed first; `featured: true` moves a project to the front of its half, and `name` gives the index a shorter name than the title.
+Most content changes are edits to `src/lib/data/*`. In `src/lib/data/projects.ts`, a project whose `demoUrl` starts with `/` runs on this site, so it is shown large and people can use it in the page; it needs pictures in `public/projects/live` (`{demo}-wide.jpg` and `{demo}-phone.jpg`, plus `-dark` ones when `demoFollowsTheme` is set). The rest are listed under it. `featured: true` moves a project to the front of its group, and `name` gives a shorter name than the title.
 
 Every project name is set to the same width using the width axis of [Anybody](https://github.com/Etcetera-Type-Co/Anybody) (OFL). `src/lib/fitWidth.ts` works out the value for each name at build time from the letter widths in `src/lib/typeMetrics.json`; `scripts/display-font.py` rebuilds the font subset and that file. In `src/lib/data/experience.ts`, `**double asterisks**` mark the part of a line to read first.
 

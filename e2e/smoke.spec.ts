@@ -116,9 +116,9 @@ test("projects: a running app is all in view under the bar", async ({ page }) =>
 test("projects: the rest open to their details, with links beside them", async ({ page }) => {
   await page.goto("/");
   const atlas = projects(page).locator("details", { hasText: "Travel Agent Atlas" });
-  await expect(atlas.getByText("DeepSeek-R1, Llama")).toBeHidden();
+  await expect(atlas.getByText("Travel-planning agent")).toBeHidden();
   await atlas.locator("summary").click();
-  await expect(atlas.getByText("DeepSeek-R1, Llama")).toBeVisible();
+  await expect(atlas.getByText("Travel-planning agent")).toBeVisible();
   await expect(atlas.getByRole("img", { name: "Screenshot of Travel Agent Atlas" })).toBeVisible();
   await expect(projects(page).getByRole("link", { name: /open demo: clinicflow/i })).toHaveAttribute("href", "https://clinicflow-skeleton.vercel.app/");
   await expect(projects(page).locator("h3, h4")).toHaveCount(15); // fourteen projects and "More projects"

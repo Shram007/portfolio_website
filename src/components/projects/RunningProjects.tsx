@@ -52,7 +52,7 @@ function Screen({ project, running, onRun, onStop }: ScreenProps) {
   useEffect(() => {
     if (running) {
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      box.current!.scrollIntoView({ block: "center", behavior: still ? "instant" : "smooth" });
+      box.current!.scrollIntoView({ block: "start", behavior: still ? "instant" : "smooth" });
     } else if (wasRunning.current) {
       setLoaded(false);
       starter.current?.focus({ preventScroll: true });
