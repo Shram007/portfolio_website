@@ -3,22 +3,22 @@
 export interface Project {
   id: number;
   title: string;
-  /** Short name set in the Projects index; defaults to the title. */
+  /** Short name shown in the Projects section; defaults to the title. */
   name?: string;
   description?: string;
   stack?: string[];
   repoUrl?: string;
   demoUrl?: string;
+  /** For a demo that runs on this site: it turns dark with the visitor's system, so it has a picture for each. */
+  demoFollowsTheme?: boolean;
   /** Picture shown when the project is open: a 960x600 screenshot or architecture diagram under /projects (diagrams come from scripts/architecture-diagrams.mjs). */
   image?: string;
-  /** Featured projects lead their half of the index. */
+  /** Featured projects come first among those that run on this site, and among those that don't. */
   featured?: boolean;
   /** Kind of work, listed with the project's details. */
   category: ProjectCategory;
-  /** One-line key result, set large. */
+  /** One-line key result, shown beside the name. */
   highlight: string;
-  /** Colour (hex) that fills the stage when the project is open. Near-black text sits on it, so keep it light. */
-  accent: string;
 }
 
 export const PROJECT_CATEGORIES = ["Voice AI", "Agents", "Full-stack", "ML research"] as const;

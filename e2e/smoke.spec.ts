@@ -42,7 +42,9 @@ test("only the Voice Tutor demo may use the mic", async ({ request }) => {
   const res = await request.get("/demos/voice-tutor/index.html");
   expect(res.status()).toBe(200);
   expect(res.headers()["permissions-policy"]).toContain("microphone=(self)");
-  expect(res.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+  // the Projects section runs the demos in the page, so this site may frame them and nobody else
+  expect(res.headers()["content-security-policy"]).toContain("frame-ancestors 'self'");
+  expect(res.headers()["x-frame-options"]).toBe("SAMEORIGIN");
 });
 
 test("unknown routes show the 404 page", async ({ page }) => {
@@ -72,86 +74,54 @@ test("command palette opens with Ctrl+K, filters and closes", async ({ page }) =
   await expect(dialog).toBeHidden();
 });
 
-const projectName = (page: Page, name: string) => page.locator("#projects").getByRole("button", { name, exact: true });
-const openStage = (page: Page) => page.locator("#projects [id^=project-]");
+const projects = (page: Page) => page.locator("#projects");
 
-test("projects: one is always on stage, and pressing a name swaps it", async ({ page }) => {
+test("projects: an app runs in place, one at a time, and closes again", async ({ page }) => {
+  const errors = trackConsoleErrors(page);
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  const names = page.locator("#projects button[aria-expanded]");
-  await expect(names).toHaveCount(14);
-  await expect(projectName(page, "Office Hub")).toHaveAttribute("aria-expanded", "true");
-  await expect(openStage(page).getByRole("link", { name: /open demo/i })).toHaveAttribute("href", "/demos/office-hub/index.html");
+  await expect(projects(page).locator("iframe")).toHaveCount(0);
 
-  await projectName(page, "Travel Agent Atlas").click();
-  await expect(openStage(page)).toHaveCount(1);
-  await expect(openStage(page)).toContainText("DeepSeek-R1");
-  await expect(page.getByRole("img", { name: "Screenshot of Travel Agent Atlas" })).toBeVisible();
-  await expect(projectName(page, "Office Hub")).toHaveAttribute("aria-expanded", "false");
+  const start = projects(page).getByRole("button", { name: "Use Job Search here" });
+  await start.click();
+  const jobs = page.frameLocator('iframe[title^="Job Search"]');
+  await expect(jobs.getByRole("heading", { name: "Job search pipeline" })).toBeVisible();
+  // the app itself answers, not its picture
+  await jobs.getByRole("button", { name: "15 min" }).click();
 
-  // beside the names there is no empty state
-  await projectName(page, "Travel Agent Atlas").click();
-  await expect(openStage(page)).toHaveCount(1);
+  await projects(page).getByRole("button", { name: "Use Office Hub here" }).click();
+  await expect(projects(page).locator("iframe")).toHaveCount(1);
+  await expect(page.frameLocator('iframe[title^="Office Hub"]').getByText("Morning brief").first()).toBeVisible();
+
+  await projects(page).getByRole("button", { name: "Close Office Hub" }).click();
+  await expect(projects(page).locator("iframe")).toHaveCount(0);
+  await expect(projects(page).getByRole("button", { name: "Use Office Hub here" })).toBeFocused();
+  expect(errors).toEqual([]);
 });
 
-test("projects: arrow keys move between names and Enter opens one", async ({ page }) => {
-  await page.goto("/");
-  await page.waitForLoadState("networkidle");
-  await projectName(page, "Office Hub").focus();
-  await page.keyboard.press("ArrowDown");
-  await expect(projectName(page, "Voice Tutor")).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(openStage(page)).toContainText("Whiteboard Interviewer");
-  await page.keyboard.press("Tab");
-  await expect(openStage(page).getByRole("link", { name: /open demo/i })).toBeFocused();
-  await projectName(page, "Voice Tutor").press("End");
-  await expect(projectName(page, "Movie Recommendations")).toBeFocused();
-});
-
-test("projects: every name ends on the same edge and nothing on stage is cut off", async ({ page }) => {
-  for (const width of [1024, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
+test("projects: a running app is all in view under the bar", async ({ page }) => {
+  for (const [width, height] of [[1280, 720], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    await page.evaluate(() => document.fonts.ready);
-    const names = page.locator("#projects button[aria-expanded]");
-
-    const slack = await names.evaluateAll((buttons) =>
-      buttons.map((button) => {
-        const text = document.createRange();
-        text.selectNodeContents(button.querySelector("span")!);
-        const padding = parseFloat(getComputedStyle(button).paddingRight);
-        return Math.round(button.getBoundingClientRect().right - padding - text.getBoundingClientRect().right);
-      })
-    );
-    for (const gap of slack) expect(Math.abs(gap), `gaps at ${width}px: ${slack}`).toBeLessThanOrEqual(3);
-
-    for (const name of await names.all()) {
-      await name.click();
-      const spill = await openStage(page).evaluate((stage) => stage.scrollHeight - stage.clientHeight);
-      expect(spill, `${await name.textContent()} at ${width}px`).toBeLessThanOrEqual(0);
-    }
+    await projects(page).getByRole("button", { name: "Use Voice Tutor here" }).click();
+    const app = projects(page).locator("iframe");
+    await expect.poll(async () => {
+      const box = (await app.boundingBox())!;
+      return box.y >= 64 && box.y + box.height <= height;
+    }, { message: `${width}x${height}` }).toBe(true);
   }
 });
 
-test("projects: opening one drips its colour over the whole section and the site's bar", async ({ page }) => {
+test("projects: the rest open to their details, with links beside them", async ({ page }) => {
   await page.goto("/");
-  await page.waitForLoadState("networkidle");
-  const settled = page.locator("#projects [data-settled]");
-  await expect(settled).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-
-  await page.locator("#projects ul").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-  await expect(settled).toHaveCSS("background-color", "rgb(244, 114, 182)");
-  await expect(page.locator("html")).toHaveAttribute("data-drip", "");
-
-  // two quick presses: the last one wins and nothing is left falling
-  await projectName(page, "Watch Together").click();
-  await projectName(page, "Job Search").click();
-  await expect(settled).toHaveCSS("background-color", "rgb(96, 165, 250)");
-  await expect(page.locator("#projects [data-falling] path")).toHaveCount(0);
-
-  await page.locator("#contact").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
-  await expect(page.locator("html")).not.toHaveAttribute("data-drip");
+  const atlas = projects(page).locator("details", { hasText: "Travel Agent Atlas" });
+  await expect(atlas.getByText("DeepSeek-R1, Llama")).toBeHidden();
+  await atlas.locator("summary").click();
+  await expect(atlas.getByText("DeepSeek-R1, Llama")).toBeVisible();
+  await expect(atlas.getByRole("img", { name: "Screenshot of Travel Agent Atlas" })).toBeVisible();
+  await expect(projects(page).getByRole("link", { name: /open demo: clinicflow/i })).toHaveAttribute("href", "https://clinicflow-skeleton.vercel.app/");
+  await expect(projects(page).locator("h3, h4")).toHaveCount(15); // fourteen projects and "More projects"
 });
 
 test("the demos on this site load without errors", async ({ page }) => {
@@ -274,18 +244,10 @@ test.describe("mobile", () => {
     await expect(menu).toBeHidden();
   });
 
-  test("a pressed project name stays put while the one above it closes", async ({ page }) => {
+  test("projects: apps open on a page of their own", async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    const name = projectName(page, "ClinicFlow");
-    await name.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-    const top = () => name.evaluate((el) => el.getBoundingClientRect().top);
-    const before = await top();
-    await name.tap();
-    await expect(name).toHaveAttribute("aria-expanded", "true");
-    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(2);
-
-    await name.tap();
-    await expect(openStage(page)).toHaveCount(0);
+    await expect(projects(page).getByRole("button", { name: /^Use / })).toHaveCount(0);
+    await expect(projects(page).getByRole("link", { name: /^Use Watch Together/ })).toHaveAttribute("href", "/demos/watch-together/index.html");
   });
 });

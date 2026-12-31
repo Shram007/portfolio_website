@@ -1,29 +1,24 @@
-import ProjectIndex, { type ProjectIndexProps } from "@/components/projects/ProjectIndex";
+import OtherProjects from "@/components/projects/OtherProjects";
+import RunningProjects from "@/components/projects/RunningProjects";
+import Section from "@/components/ui/Section";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { fitWidth } from "@/lib/fitWidth";
-import { displayFont } from "@/lib/fonts";
-import { indexedProjects, nameOf } from "@/lib/projectIndex";
-import { cn } from "@/lib/utils";
-
-const measures: ProjectIndexProps["measures"] = Object.fromEntries(
-  indexedProjects.map((project) => [project.id, fitWidth(nameOf(project))]),
-);
 
 export default function ProjectsSection() {
   return (
-    <div className={cn(displayFont.variable, "section-enter")}>
-      <ProjectIndex measures={measures}>
+    <div className="section-enter">
+      {/* Wider than other sections, so an app is large enough to use. */}
+      <Section ariaLabelledby="projects-title" className="max-w-[84rem]">
         <SectionHeader
           title="Projects"
-          subtitle={
-            <>
-              <span className="inline-block">Filled names run on this site.</span>{" "}
-              <span className="inline-block">Outlined names don’t.</span>
-            </>
-          }
+          subtitle="Four of these run right here, with made-up data. Press one and use it."
           titleId="projects-title"
         />
-      </ProjectIndex>
+        <RunningProjects />
+        <h3 className="mx-auto mb-5 mt-28 max-w-5xl text-2xl font-semibold tracking-tight md:mt-36">More projects</h3>
+        <div className="mx-auto max-w-5xl">
+          <OtherProjects />
+        </div>
+      </Section>
     </div>
   );
 }

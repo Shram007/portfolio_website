@@ -58,21 +58,6 @@ html {
   .section-enter { animation: none; }
 }
 
-/* Over the Projects section the bar takes the open project's colour (components/projects/ColorDrip.tsx). */
-.site-nav {
-  transition: background-color 0.35s, color 0.35s;
-}
-[data-drip] .site-nav {
-  background-color: var(--drip);
-  color: #0b0a10;
-}
-[data-drip] .site-nav nav :is(a, button, span) {
-  color: inherit;
-}
-[data-drip] #mobile-menu {
-  color: var(--foreground);
-}
-
 .image-render-pixel {
   image-rendering: pixelated;
 }
