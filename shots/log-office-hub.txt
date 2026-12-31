@@ -1,4 +1,0 @@
-office-hub wide light ok
-office-hub wide dark ok
-office-hub phone light ok
-office-hub phone dark ok

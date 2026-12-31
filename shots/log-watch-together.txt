@@ -1,4 +1,0 @@
-watch-together wide light ok
-watch-together wide dark ok
-watch-together phone light ok
-watch-together phone dark ok

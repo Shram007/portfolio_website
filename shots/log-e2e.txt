@@ -1,0 +1,60 @@
+    Expected: hidden
+    Error: strict mode violation: locator('#projects').locator('details').filter({ hasText: 'Travel Agent Atlas' }).getByText('DeepSeek-R1, Llama') resolved to 2 elements:
+        1) <p class="max-w-[65ch]">Travel-planning agent that switches at runtime ac…</p> aka getByText('Travel-planning agent that')
+        2) <p class="projects_stack__egGlW">…</p> aka getByText('Built with ReAct agents,')
+
+    Call log:
+      - Expect "toBeHidden" locator('#projects').locator('details').filter({ hasText: 'Travel Agent Atlas' }).getByText('DeepSeek-R1, Llama') with timeout 5000ms
+      - waiting for locator('#projects').locator('details').filter({ hasText: 'Travel Agent Atlas' }).getByText('DeepSeek-R1, Llama')
+
+
+      117 |   await page.goto("/");
+      118 |   const atlas = projects(page).locator("details", { hasText: "Travel Agent Atlas" });
+    > 119 |   await expect(atlas.getByText("DeepSeek-R1, Llama")).toBeHidden();
+          |                                                       ^
+      120 |   await atlas.locator("summary").click();
+      121 |   await expect(atlas.getByText("DeepSeek-R1, Llama")).toBeVisible();
+      122 |   await expect(atlas.getByRole("img", { name: "Screenshot of Travel Agent Atlas" })).toBeVisible();
+        at /home/runner/work/portfolio_website/portfolio_website/after/e2e/smoke.spec.ts:119:55
+
+    Error Context: test-results/smoke-projects-the-rest-op-c276c-ails-with-links-beside-them-chrome/error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator: locator('#projects').locator('details').filter({ hasText: 'Travel Agent Atlas' }).getByText('DeepSeek-R1, Llama')
+    Expected: hidden
+    Error: strict mode violation: locator('#projects').locator('details').filter({ hasText: 'Travel Agent Atlas' }).getByText('DeepSeek-R1, Llama') resolved to 2 elements:
+        1) <p class="max-w-[65ch]">Travel-planning agent that switches at runtime ac…</p> aka getByText('Travel-planning agent that')
+        2) <p class="projects_stack__egGlW">…</p> aka getByText('Built with ReAct agents,')
+
+    Call log:
+      - Expect "toBeHidden" locator('#projects').locator('details').filter({ hasText: 'Travel Agent Atlas' }).getByText('DeepSeek-R1, Llama') with timeout 5000ms
+      - waiting for locator('#projects').locator('details').filter({ hasText: 'Travel Agent Atlas' }).getByText('DeepSeek-R1, Llama')
+
+
+      117 |   await page.goto("/");
+      118 |   const atlas = projects(page).locator("details", { hasText: "Travel Agent Atlas" });
+    > 119 |   await expect(atlas.getByText("DeepSeek-R1, Llama")).toBeHidden();
+          |                                                       ^
+      120 |   await atlas.locator("summary").click();
+      121 |   await expect(atlas.getByText("DeepSeek-R1, Llama")).toBeVisible();
+      122 |   await expect(atlas.getByRole("img", { name: "Screenshot of Travel Agent Atlas" })).toBeVisible();
+        at /home/runner/work/portfolio_website/portfolio_website/after/e2e/smoke.spec.ts:119:55
+
+    Error Context: test-results/smoke-projects-the-rest-op-c276c-ails-with-links-beside-them-chrome-retry1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/smoke-projects-the-rest-op-c276c-ails-with-links-beside-them-chrome-retry1/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/smoke-projects-the-rest-op-c276c-ails-with-links-beside-them-chrome-retry1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chrome] › e2e/smoke.spec.ts:79:5 › projects: an app runs in place, one at a time, and closes again 
+    [chrome] › e2e/smoke.spec.ts:116:5 › projects: the rest open to their details, with links beside them 
+  17 passed (41.3s)
+::notice title=🎭 Playwright Run Summary::  2 failed%0A    [chrome] › e2e/smoke.spec.ts:79:5 › projects: an app runs in place, one at a time, and closes again %0A    [chrome] › e2e/smoke.spec.ts:116:5 › projects: the rest open to their details, with links beside them %0A  17 passed (41.3s)

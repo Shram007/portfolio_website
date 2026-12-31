@@ -1,12 +1,2 @@
-clinicflow wide light Access to fetch at 'https://clinicflow-skeleton.onrender.com/api/health' from origin 'https://clinicflow-skeleton.vercel.app' has been blocked by CORS policy: N
-clinicflow wide light Failed to load resource: net::ERR_FAILED
-clinicflow wide light ok
-clinicflow wide dark Access to fetch at 'https://clinicflow-skeleton.onrender.com/api/health' from origin 'https://clinicflow-skeleton.vercel.app' has been blocked by CORS policy: N
-clinicflow wide dark Failed to load resource: net::ERR_FAILED
-clinicflow wide dark ok
-clinicflow phone light Access to fetch at 'https://clinicflow-skeleton.onrender.com/api/health' from origin 'https://clinicflow-skeleton.vercel.app' has been blocked by CORS policy: N
-clinicflow phone light Failed to load resource: net::ERR_FAILED
-clinicflow phone light ok
-clinicflow phone dark Access to fetch at 'https://clinicflow-skeleton.onrender.com/api/health' from origin 'https://clinicflow-skeleton.vercel.app' has been blocked by CORS policy: N
-clinicflow phone dark Failed to load resource: net::ERR_FAILED
-clinicflow phone dark ok
+clinicflow Access to fetch at 'https://clinicflow-skeleton.onrender.com/api/health' from origin 'https://clinicflow-skeleton.vercel.app' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header i
+clinicflow Failed to load resource: net::ERR_FAILED

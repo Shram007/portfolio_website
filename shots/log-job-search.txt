@@ -1,4 +1,0 @@
-job-search wide light ok
-job-search wide dark ok
-job-search phone light ok
-job-search phone dark ok

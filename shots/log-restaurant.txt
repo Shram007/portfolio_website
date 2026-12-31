@@ -1,4 +1,0 @@
-restaurant wide light ok
-restaurant wide dark ok
-restaurant phone light ok
-restaurant phone dark ok
