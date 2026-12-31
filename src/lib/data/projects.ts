@@ -18,9 +18,9 @@ const rawProjects: Omit<Project, "id">[] = [
   {
     title: "Restaurant Voice Hub",
     category: "Voice AI",
-    highlight: "Menu updates in seconds, not hours",
+    highlight: "Orders taken by voice, through 5 tools",
     accent: "#fb923c",
-    description: "Voice assistant that takes restaurant orders end to end, with a 5-tool agentic orchestration layer inside ElevenLabs Conversational AI: menu search, order updates, ETA, confirmation and handoff to a person. A real-time CSV knowledge-injection pipeline syncs live Supabase Postgres inventory to the agent, cutting menu updates from hours to seconds with no redeploy.",
+    description: "Voice assistant that takes pickup orders through five tools inside ElevenLabs Conversational AI: menu search, order updates, ETA, confirmation, and a note for staff when a caller needs a person. A menu upload reaches the agent's next answer with no redeploy.",
     stack: ["React", "TypeScript", "FastAPI", "Python", "ElevenLabs API", "Supabase", "Vercel", "Render"],
     demoUrl: "https://restaurant-voice-hub.vercel.app/",
     image: "/projects/restaurant-voice-hub.jpg",
