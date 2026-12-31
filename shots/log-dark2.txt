@@ -1,5 +1,0 @@
-28s dark2 i2-dark rest
-31s dark2 i2-dark hover
-37s dark2 i2-dark open1
-43s dark2 i2-dark open
-43s dark2 console: 0 []

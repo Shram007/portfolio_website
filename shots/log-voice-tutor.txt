@@ -1,0 +1,4 @@
+voice-tutor wide light ok
+voice-tutor wide dark ok
+voice-tutor phone light ok
+voice-tutor phone dark ok
