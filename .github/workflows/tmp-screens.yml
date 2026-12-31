@@ -12,11 +12,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [office-hub, voice-tutor, job-search, watch-together, clinicflow, restaurant]
+        part: [light, dark, phone, e2e, clinicflow]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { ref: feat/projects-type-index, path: after }
+        with: { ref: feat/projects-running, path: after }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Build
@@ -28,7 +28,7 @@ jobs:
         run: |
           rm -rf shots && mkdir -p shots
           cp .github/tmp/screens.mjs after/screens.tmp.mjs
-          (cd after && timeout 300 node screens.tmp.mjs ../shots ${{ matrix.part }}) 2>&1 | tee shots/log-${{ matrix.part }}.txt
+          if [ "${{ matrix.part }}" = e2e ]; then (cd after && pkill -f "next start"; timeout 300 npx playwright test 2>&1 | tail -60) | tee shots/log-e2e.txt; else (cd after && timeout 300 node screens.tmp.mjs ../shots ${{ matrix.part }}) 2>&1 | tee shots/log-${{ matrix.part }}.txt; fi
           for d in shots/film-*/; do [ -d "$d" ] || continue; n=$(basename $d); true; done
       - uses: actions/upload-artifact@v4
         if: always()
