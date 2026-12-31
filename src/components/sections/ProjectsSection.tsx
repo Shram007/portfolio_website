@@ -10,7 +10,7 @@ export default function ProjectsSection() {
       <Section ariaLabelledby="projects-title" className="max-w-[84rem]">
         <SectionHeader
           title="Projects"
-          subtitle="Four of these run right here, with made-up data. Press one and use it."
+          subtitle="Four of these are ready to use, with made-up data. Press one and try it."
           titleId="projects-title"
         />
         <RunningProjects />
