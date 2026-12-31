@@ -85,7 +85,7 @@ test("projects: one is always on stage, and pressing a name swaps it", async ({ 
 
   await projectName(page, "Travel Agent Atlas").click();
   await expect(openStage(page)).toHaveCount(1);
-  await expect(openStage(page)).toContainText("DeepSeek-R1");
+  await expect(openStage(page)).toContainText("DeepSeek V4 Flash");
   await expect(page.getByRole("img", { name: "Screenshot of Travel Agent Atlas" })).toBeVisible();
   await expect(projectName(page, "Office Hub")).toHaveAttribute("aria-expanded", "false");
 
