@@ -1,2 +1,0 @@
-clinicflow Access to fetch at 'https://clinicflow-skeleton.onrender.com/api/health' from origin 'https://clinicflow-skeleton.vercel.app' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header i
-clinicflow Failed to load resource: net::ERR_FAILED
