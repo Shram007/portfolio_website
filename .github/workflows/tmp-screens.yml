@@ -12,11 +12,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [film1, film2, film3, dark1, dark2, dark3, phone]
+        part: [office-hub, voice-tutor, job-search, watch-together, clinicflow, restaurant]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { ref: ideas/goop, path: after }
+        with: { ref: feat/projects-type-index, path: after }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Build
