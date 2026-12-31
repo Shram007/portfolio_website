@@ -45,7 +45,7 @@ export default function Home() {
       </section>
 
       {/* PROJECTS */}
-      <section id="projects" className="scroll-mt-16">
+      <section id="projects">
         <ProjectsSection />
       </section>
 

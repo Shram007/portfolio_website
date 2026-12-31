@@ -91,7 +91,7 @@ test("projects: an app runs in place, one at a time, and closes again", async ({
 
   await projects(page).getByRole("button", { name: "Use Office Hub here" }).click();
   await expect(projects(page).locator("iframe")).toHaveCount(1);
-  await expect(page.frameLocator('iframe[title^="Office Hub"]').getByText("Morning brief").first()).toBeVisible();
+  await expect(page.frameLocator('iframe[title^="Office Hub"]').getByText(/^Say anything/)).toBeVisible();
 
   await projects(page).getByRole("button", { name: "Close Office Hub" }).click();
   await expect(projects(page).locator("iframe")).toHaveCount(0);
@@ -106,9 +106,10 @@ test("projects: a running app is all in view under the bar", async ({ page }) =>
     await page.waitForLoadState("networkidle");
     await projects(page).getByRole("button", { name: "Use Voice Tutor here" }).click();
     const app = projects(page).locator("iframe");
+    const close = projects(page).getByRole("button", { name: "Close Voice Tutor" });
     await expect.poll(async () => {
-      const box = (await app.boundingBox())!;
-      return box.y >= 64 && box.y + box.height <= height;
+      const [appBox, closeBox] = [(await app.boundingBox())!, (await close.boundingBox())!];
+      return appBox.y >= 64 && closeBox.y + closeBox.height <= height;
     }, { message: `${width}x${height}` }).toBe(true);
   }
 });
