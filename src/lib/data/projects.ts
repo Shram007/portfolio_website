@@ -93,10 +93,11 @@ const rawProjects: Omit<Project, "id">[] = [
   {
     title: "AI QA Engineer",
     category: "Agents",
-    highlight: "Browser tests from plain words, failures explained",
-    description: "QA tool where an AI browser agent tests a website from a plain-language scenario. Failed tests are logged to Sentry and explained by an OpenAI or Claude model.",
+    highlight: "Finds a planted checkout bug and explains it",
+    description: "QA tool where an AI browser agent tests a website from a plain-language scenario. Failed tests are logged to Sentry and explained by an OpenAI or Claude model. The demo runs scripted tests on a built-in sample store, with no AI.",
     stack: ["Python", "Flask", "JavaScript", "Browser Use", "OpenAI", "Claude", "Sentry", "Daytona"],
     image: "/projects/ai-qa-engineer.jpg",
+    demoUrl: "https://veridion-nu.vercel.app/",
     repoUrl: "https://github.com/Shram007/veridion.git",
   },
   {
