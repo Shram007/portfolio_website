@@ -49,6 +49,14 @@ const nextConfig: NextConfig = {
         source: "/demos/voice-tutor/:path*",
         headers: [{ key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" }],
       },
+      // The Projects section runs these demos inside the page, so this site, and only this site, may frame them.
+      {
+        source: "/demos/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'") },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
     ];
   },
 };

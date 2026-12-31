@@ -26,6 +26,7 @@
 /* ---- things to try ---- */
 /* The list adds height to the side column; on a short window it scrolls rather than cut off the chat box. */
 #side { overflow-y:auto; }
+@media (min-width:861px) { #chat { min-height:180px; } } /* the message box stays in view on a laptop, under the demo bar */
 .demo-tour { padding:10px 14px 12px; flex:none; }
 .demo-tour-head { display:flex; align-items:center; gap:8px; }
 .demo-tour h2 { margin:0; font-size:18px; }

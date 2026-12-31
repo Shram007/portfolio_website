@@ -45,7 +45,6 @@ export default function Home() {
       </section>
 
       {/* PROJECTS */}
-      {/* no extra scroll margin: its colour should fill the screen right up to the nav */}
       <section id="projects">
         <ProjectsSection />
       </section>

@@ -71,7 +71,7 @@ export function SiteNav() {
   }, [open]);
 
   return (
-    <header className="site-nav fixed inset-x-0 top-0 z-50 border-b border-neutral-500/20 bg-background/70 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-neutral-500/20 bg-background/70 backdrop-blur-md">
       <nav aria-label="Primary" className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-6 lg:px-8">
         <a
           href="#home"
